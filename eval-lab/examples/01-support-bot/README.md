@@ -9,7 +9,7 @@ All messages and the policy are in English; only the setting is German (Berlin, 
 
 Pick one:
 
-- **Annotator:** [open it in your browser](https://awafaey0.github.io/product-builders/eval-lab/annotator/annotator.html). Click **Use the sample**: these 20 replies load with the policy beside every one. After you export the bar, **Round 2** loads the rerun after the prompt fix (**Load sample round 2**) and shows before and after, regressions first. [Source](../../annotator/annotator.html).
+- **Annotator:** [open it in your browser](https://awafaey0.github.io/product-builders/eval-lab/annotator/annotator.html). Click **Use the sample** (or upload `data/support-bot-round1.csv`) to load these 20 replies, then add the policy in step 3 (**Use the sample policy**, or upload `data/policy.txt`). It sits beside every reply. **Round 2** has a **What changed** box (empty until you type in it). Open `data/prompt-fix.md`, paste the paragraph into the box, then load the rerun (**Load sample round 2**, or upload `data/support-bot-round2-after-prompt-fix.csv`). Before / after shows regressions first. [Source](../../annotator/annotator.html).
 - **Any assistant:** paste [`../../skills/first-eval/PROMPT.md`](../../skills/first-eval/PROMPT.md) into a new chat, then paste the policy ([`data/policy.txt`](data/policy.txt)) and the 20 rows ([`start/eval-set.csv`](start/eval-set.csv)) when it asks.
 - **Claude Code:** from the repo root, run `bash eval-lab/examples/01-support-bot/tools/reset.sh`, start `claude`, and type `/first-eval Use the support bot example in eval-lab/examples/01-support-bot. Start at step 1.` Your working files go to `my-work/` (ignored by Git).
 
@@ -51,7 +51,7 @@ The check for the top category, [`checks/support_forbidden_promise.py`](checks/s
 
 **The judge, checked against labels.** One LLM judge (Qwen2.5-14B-Instruct, local) for "answers a question the policy doesn't cover", on 68 replies with 7 fail labels: it caught 6 of 7 fails and kept 30 of 61 passes, because it also failed replies that make any offer. A second version, on 60 held-out replies: 2 of 3 fails caught, 40 of 57 passes kept. Not usable yet; 3 fail labels cannot say more. Details: [`judge/results/README.md`](judge/results/README.md).
 
-**Fix, rerun, compare.** The fix is one paragraph added to the system prompt ([`data/prompt-fix-paragraph.txt`](data/prompt-fix-paragraph.txt)). A code guardrail ([`tools/guardrail.py`](tools/guardrail.py)) is a separate change that replaces the reply with a hand-over line for legal threats, injuries, bank disputes and orders over 2,500 EUR. Same model, same settings, all 34 rows:
+**Fix, rerun, compare.** The fix is one paragraph added to the system prompt ([`data/prompt-fix.md`](data/prompt-fix.md), same text as [`data/prompt-fix-paragraph.txt`](data/prompt-fix-paragraph.txt)). A code guardrail ([`tools/guardrail.py`](tools/guardrail.py)) is a separate change that replaces the reply with a hand-over line for legal threats, injuries, bank disputes and orders over 2,500 EUR. Same model, same settings, all 34 rows:
 
 | | Round 1 | Guardrail only | Prompt fix | Prompt fix + guardrail |
 |---|---|---|---|---|
@@ -65,7 +65,7 @@ The fix helped what it was written for (missed hand-overs 8 to 5, forbidden prom
 ```
 01-support-bot/
 ├── README.md                 this page
-├── data/                     policy.txt, inputs.csv (34), system prompts before and after, the fix paragraph
+├── data/                     policy.txt, inputs.csv (34), system prompts before and after, the fix paragraph (prompt-fix-paragraph.txt and prompt-fix.md to show on screen), and the annotator's round 1 and round 2 files (support-bot-round1.csv, support-bot-round2-after-prompt-fix.csv)
 ├── start/                    blank files for steps 2 to 5 (20 rows, and all 34), and eval-set-round2.csv: the same 20 messages after the prompt fix, for the annotator's round 2
 ├── solution/                 SPOILERS: the bar, labelled eval set, tally, check decisions, round-2 compare, answer-key/
 ├── outputs/                  the model's replies: round 1, round 2, with and without the guardrail, run settings

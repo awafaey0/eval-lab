@@ -40,7 +40,18 @@ t("the embedded exercise parses: 20 rows, input and output filled", () => {
   const d = JSON.parse(html.match(/id="default-data">([\s\S]*?)<\/script>/)[1]);
   assert.equal(d.rows.length, 20);
   assert.ok(d.rows.every(r => r.input && r.output));
-  assert.ok(d.context.includes("Germany and Austria 2-4 business days"));
+  assert.ok(d.policy.includes("Germany and Austria 2-4 business days") && !("context" in d));
+  assert.ok(!("promptFix" in (d.round2 || {})));
+});
+t("data/ round 1 and round 2 CSVs match what the annotator gives and have the same 20 ids", () => {
+  const dir = new URL("../examples/01-support-bot/data/", import.meta.url);
+  const a = tableToRows(parseCSV(readFileSync(new URL("support-bot-round1.csv", dir), "utf8")), detectColumns(parseCSV(readFileSync(new URL("support-bot-round1.csv", dir), "utf8"))[0]));
+  const bt = parseCSV(readFileSync(new URL("support-bot-round2-after-prompt-fix.csv", dir), "utf8"));
+  const b = tableToRows(bt, detectColumns(bt[0]));
+  assert.equal(a.length, 20); assert.equal(b.length, 20);
+  assert.deepEqual(a.map(r => r.id), b.map(r => r.id)); assert.deepEqual(a.map(r => r.input), b.map(r => r.input));
+  assert.ok(a.some((r, i) => r.output !== b[i].output));
+  assert.ok(a.every(r => !r.pass_fail) && b.every(r => !r.pass_fail));
 });
 t("the shipped exercise CSV parses the same way the browser will read it", () => {
   const text = readFileSync(new URL("../examples/01-support-bot/start/eval-set.csv", import.meta.url), "utf8");

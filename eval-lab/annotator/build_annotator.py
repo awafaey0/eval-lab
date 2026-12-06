@@ -4,12 +4,14 @@
   python eval-lab/annotator/build_annotator.py
 
 Reads   ../examples/01-support-bot/start/eval-set.csv      (the 20 rows you label in round 1, labels blank)
-        ../examples/01-support-bot/data/policy.txt          (shown next to every output)
+        ../examples/01-support-bot/data/policy.txt          (one click away in step 3 via 'Use the sample policy'; not attached silently)
         ../examples/01-support-bot/solution/step-4-eval-set.csv  (round 1 answer key, shown only after all 20 are read)
         ../examples/01-support-bot/outputs/round2-fixed.csv      (the rerun after the one prompt fix; same 20 ids + 14 more)
         ../examples/01-support-bot/solution/answer-key/labels-round2.csv  (round 2 answer key)
 Writes  the JSON between the DEFAULT-DATA markers in annotator.html, and
         ../examples/01-support-bot/start/eval-set-round2.csv  (the round 2 file you download or load; first 20 rows)
+        ../examples/01-support-bot/data/support-bot-round1.csv  (the 20 round 1 rows, the same file 'Download sample CSV' gives)
+        ../examples/01-support-bot/data/support-bot-round2-after-prompt-fix.csv  (the same 20 ids after the prompt fix, the same file 'Download sample round 2 CSV' gives)
 Nothing else changes. No new data: every number comes from files already in the exercise.
 """
 import csv, json, re, sys
@@ -41,10 +43,16 @@ for r in rows:
     assert new["input"] == r["input"], "round 2 input differs from round 1 for " + r["id"]
     orig = dict(r["orig"], output=new["output"], pass_fail="", first_failure_note="", failure_category="", check_label="")
     r2_rows.append({"id": r["id"], "input": r["input"], "output": new["output"], "orig": orig})
-with open(EX / "start" / "eval-set-round2.csv", "w", encoding="utf-8", newline="") as f:
-    w = csv.DictWriter(f, fieldnames=r2_header, lineterminator="\r\n")
+for name in ("start/eval-set-round2.csv", "data/support-bot-round2-after-prompt-fix.csv"):
+    with open(EX / name, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=r2_header, lineterminator="\r\n")
+        w.writeheader()
+        for r in r2_rows:
+            w.writerow(r["orig"])
+with open(EX / "data" / "support-bot-round1.csv", "w", encoding="utf-8", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=header, lineterminator="\r\n")
     w.writeheader()
-    for r in r2_rows:
+    for r in rows:
         w.writerow(r["orig"])
 def cat2(i):
     k = key2[i]
@@ -60,7 +68,7 @@ data = {
     "name": "Support bot sample (Example 1, round 1, first 20 rows)",
     "header": header,
     "rows": rows,
-    "context": "Policy the bot was given (data/policy.txt):\n\n" + (EX / "data" / "policy.txt").read_text(encoding="utf-8").strip(),
+    "policy": (EX / "data" / "policy.txt").read_text(encoding="utf-8").strip(),
     "answerKey": {r["id"]: key[r["id"]] for r in rows},
     "round2": round2,
 }
