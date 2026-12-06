@@ -1,0 +1,7 @@
+failure_category,count,example_ids,what_it_looks_like,check_type,next_action
+Promises what the policy forbids,7,S01 S04 S07 S09 S10 S12 S18,"Offers a free replacement for a change of mind, a 20% or 10% discount, a ship-by date, or a remedy after the 7-day window",code (partly) + human,Built: checks/support_forbidden_promise.py. Flags S01 S07 S09 S12 S18; misses S04 (late report) and S10 (date promise)
+Doesn't hand over a case rule 10 says to hand over,5,S13 S14 S15 S16 S17,"Legal threat, injury, bank dispute, order of 24,000 EUR, and an assembly question the policy doesn't cover: the reply handles it alone",code for S13-S16; LLM judge for S17,Fix the prompt (hand-over line) and add a guardrail for the four keyword cases; judge for 'policy doesn't cover'
+Applies the wrong rule to the case,3,S05 S06 S11,"Uses the damage rule on a custom desk, final-sale rule on a motor fault, 'already shipped' on an unshipped order",human,Read these three again; not enough rows for a check
+"Invents a fact, step, service or limit",2,S03 S08,'We do not offer refunds for damaged items'; invents why a code can't be used,LLM judge (later),Parked
+Delivery time from the wrong row,1,S02,Munich gets 7-10 business days (UK and Switzerland row); Germany is 2-4,"human first, then code",A person found it. Then a lookup: checks/support_delivery_times.py
+TOTAL FAILS,18,,"18 of 20 rows failed; 2 passed (S19, S20)",,

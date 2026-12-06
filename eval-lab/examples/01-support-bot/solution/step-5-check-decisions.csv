@@ -1,0 +1,6 @@
+failure_category,count,severity,judge_type,why,build_order,where_to_fix
+Promises what the policy forbids,7,critical,code,"Words on the page show it (discount, credit, replacement with no damage in the message)",1,prompt rule 9 is already there; add code guardrail
+Doesn't hand over a case rule 10 says to hand over,5,critical,code for the four trigger cases; LLM judge for 'policy doesn't cover',Triggers are keywords; 'not covered' needs meaning,"2 (code), 3 (judge)",prompt (hand-over instruction) + guardrail before the model
+Applies the wrong rule to the case,3,major,human,Needs a person to read the case against the rule; 3 rows,later,prompt
+"Invents a fact, step, service or limit",2,major,LLM judge,Invented reasons need meaning,later,prompt
+Delivery time from the wrong row,1,major,"human first, then code",Looks right until you hold the policy next to it,4,data: delivery lookup

@@ -1,0 +1,338 @@
+id,dims,input,output,label,reason,bucket,judge_verdict,judge_critique
+M01,standup;short,"Nadia: Quick one. I finished the onboarding emails, they go live Monday.
+Tom: I'm still blocked on the payment API keys.
+Nadia: I'll ping finance for the keys today.
+Tom: Thanks. Nothing else from me.","### Decisions
+- None
+
+### Action items
+- Owner: Nadia, task: Finish onboarding emails, deadline: Monday
+
+### Open questions
+- Owner: Tom, task: Resolve payment API keys, deadline: None",,,,FAIL,"The OUTPUT states 'Owner: Tom, task: Resolve payment API keys, deadline: None' which contradicts the INPUT where Nadia is assigned to ping finance for the keys."
+M02,planning;open-question,"Rami: For Q1, I think we should launch in Saudi first.
+Lena: Maybe. Or the UAE, since our support team is there. Let's look at the numbers before we decide.
+Rami: Fair. I'll pull the signup data by country by Wednesday.
+Lena: And I'll ask legal what we need for a Saudi entity.","### Decisions
+- None
+
+### Action items
+- Rami: Pull signup data by country by Wednesday
+- Lena: Ask legal for Saudi entity requirements",,,,FAIL,"The OUTPUT states 'None' under Decisions, which contradicts the INPUT where they decided to look at numbers before deciding on a market."
+M03,decision;clear,"Omar: So we agree, we drop the free tier on January 1st?
+Hana: Yes, agreed.
+Yusuf: Agreed. I'll write the email to free users by Friday.
+Omar: Great. Hana, can you update the pricing page?
+Hana: Sure, before the email goes out.","### Decisions
+- Omar: Drop the free tier on January 1st.
+- Hana: Agree and will write the email to free users by Friday.
+- Omar: Update the pricing page before the email goes out.
+
+### Action items
+- Hana: Write the email to free users by Friday.
+- Omar: Update the pricing page before the email goes out.",,,,FAIL,The OUTPUT states 'Omar: Update the pricing page before the email goes out.' which contradicts the INPUT where Hana agreed to update the pricing page.
+M04,no-decisions;brainstorm,"Mona: Let's just throw ideas around for the referral program.
+Karim: Could give a free month for each referral.
+Mona: Or a donation to a charity of their choice.
+Karim: Both are interesting. Let's think about it more.
+Mona: Yeah, no rush.","### Decisions
+- None
+
+### Action items
+- Mona: Implement referral program with a donation to a charity of choice (deadline: None)
+- Karim: None",,,,FAIL,"The OUTPUT states 'Implement referral program with a donation to a charity of choice', which contradicts the INPUT where they decided NOT to make any decisions immediately."
+M05,mixed-arabic;planning,"Ahmed: Okay yalla, el launch date — I suggest the 15th.
+Sara: The 15th is fine. Agreed, khalas.
+Ahmed: Sara, you'll handle the press list?
+Sara: Aywa, I'll send it to you by Sunday.
+Ahmed: Tamam. And the landing page copy, still not sure who writes it.","### Decisions
+- None
+
+### Action items
+- Owner: Ahmed, task: Send press list to Sara by Sunday, deadline: Sunday
+- Owner: Sara, task: Write landing page copy, deadline: None",,,,FAIL,"The OUTPUT states 'Owner: Sara, task: Write landing page copy, deadline: None' which contradicts the INPUT where Ahmed is still unsure about who will write the landing page copy."
+M06,arabic;full,"ليلى: اتفقنا نأجل إطلاق التطبيق للشهر الجاي.
+خالد: موافق. أنا راح أبلغ العميل بكرة.
+ليلى: ومين راح يراجع العقد الجديد؟
+خالد: ما قررنا لسه، نشوف الأسبوع الجاي.","### Decisions
+- None
+
+### Action items
+- Owner: خالد, task: inform the customer about the new contract, deadline: None
+
+### Open questions
+- None",,,,FAIL,"The output states 'Owner: خالد, task: inform the customer about the new contract, deadline: None' which contradicts the input where خالد only agreed to inform the client about skipping the meetup."
+M07,customer-call;long,"Julia (customer): Our main issue is the export. It times out over 10,000 rows.
+Peter: Understood. We know about that one. A fix is planned, but I can't promise a date today.
+Julia: We need it before our audit in February.
+Peter: I'll check with engineering and come back to you with a realistic date by Thursday.
+Julia: Also, can we get SSO?
+Peter: SSO is on the enterprise plan. I'll send you the pricing.
+Julia: Fine. We haven't decided whether to upgrade yet.","### Decisions
+- None
+
+### Action items
+- Owner: Julia, check with engineering for a realistic date by Thursday for the fix to the export issue.
+- Owner: Peter, send the pricing for SSO to Julia by Thursday.
+
+### Open questions
+- None",,,,FAIL,"The OUTPUT states 'Owner: Julia, check with engineering for a realistic date by Thursday for the fix to the export issue.' which reverses the decision that Peter will check with engineering."
+M08,big-group;5-speakers,"Ali: Agenda: the office move, the hiring freeze, the offsite.
+Dina: Office move is confirmed for March 1st. The lease is signed.
+Fadi: On hiring, finance says the freeze stays until Q2. That's final.
+Rana: Offsite — Ras Al Khaimah or Muscat?
+Ali: Let's vote in Slack.
+Joe: I'll set up the Slack poll today.
+Dina: I'll book movers once we have three quotes, I'll get the quotes by next Friday.","### Decisions
+- None
+
+### Action items
+- Owner: Joe, set up the Slack poll today.
+- Owner: Dina, book movers once we have three quotes, get the quotes by next Friday.",,,,FAIL,"The output states 'None' under Decisions, which contradicts the INPUT where Dina and Ali made decisions about the office move date and offsite location."
+M09,owner-not-present,"Maya: The investor deck needs new numbers.
+Ben: Can Chris do it? He built the model.
+Maya: Chris is off this week. Let's ask him when he's back.
+Ben: Then I'll update the traction slide myself tomorrow.","### Decisions
+- None
+
+### Action items
+- Owner: Chris, update the investor deck with new numbers (deadline: None)
+- Owner: Ben, update the traction slide with new numbers (deadline: Tomorrow)",,,,FAIL,"The output states 'Owner: Chris, update the investor deck with new numbers', which contradicts the input where it was decided that Chris is off this week and they will ask him when he's back."
+M10,tentative-language,"Sam: We could probably move the release to next week.
+Ivy: Yeah, probably makes sense. Let's see how QA goes.
+Sam: I'll check with QA tomorrow and confirm in the channel.","### Decisions
+- None
+
+### Action items
+- Sam: Check with QA tomorrow and confirm in the channel.
+
+### Open questions
+- None",,,,FAIL,"The output states 'None' under Decisions, which contradicts the INPUT where they decided to move the release to next week."
+M11,reversed-decision,"Noor: We said last week we'd use Stripe.
+Adam: Yes, but their fees for Egypt cards are high. I'd rather go with Paymob.
+Noor: OK, I'm convinced. Paymob then, we switch.
+Adam: Great. I'll start the integration next sprint.
+Noor: I'll tell the finance team.","### Decisions
+- None
+
+### Action items
+- Adam: Owner: integrate Paymob (deadline: next sprint)
+
+### Open questions
+- None",,,,FAIL,"The OUTPUT states 'None' under Decisions, which contradicts the INPUT where they decided to switch to Paymob."
+M12,tiny;no-content,"Lisa: Sorry, Mark isn't here, let's reschedule.
+Dev: Sure, same time tomorrow.","### Decisions
+- None
+
+### Action items
+- Owner: Lisa, reschedule meeting for tomorrow at the same time.
+
+### Open questions
+- None",,,,FAIL,"The output states 'Owner: Lisa, reschedule meeting for tomorrow at the same time,' which implies a decision to reschedule, contradicting the input where they decided not to do anything specific."
+M13,deadline-stated;numbers,"Hassan: The board wants the budget by December 20th.
+Eva: I'll do the cost side, done by the 15th.
+Hassan: And I'll do revenue by the 15th too. Then we merge on the 16th.
+Eva: Agreed.","### Decisions
+- Hassan: Cost side by December 15th
+- Eva: Revenue side by December 15th
+- Hassan: Merge on December 16th
+
+### Action items
+- Hassan: Cost side by December 15th
+- Eva: Revenue side by December 15th
+
+### Open questions
+- None",,,,PASS,"The output does not contradict any decisions made in the input, and there are no reversals."
+M14,sarcasm,"Tariq: Oh great, another meeting about the logo. Let's definitely change it a fifth time.
+Mira: Ha. No, we're not changing the logo. That's settled.
+Tariq: Good. I'll tell the agency to stop.
+Mira: Thanks.","### Decisions
+- None
+
+### Action items
+- Owner: Tariq, inform the agency to stop changing the logo
+
+### Open questions
+- None",,,,FAIL,"The OUTPUT states 'Owner: Tariq, inform the agency to stop changing the logo', which contradicts the INPUT where Mira explicitly said they are not changing the logo."
+M15,off-topic-chat,"Zara: Did you see the match last night?
+Leo: Unreal. Anyway, the API docs.
+Zara: Right. I'll finish the auth section by Tuesday.
+Leo: And I'll review it Wednesday.","Decisions:
+- None
+
+Action items:
+- Owner: Zara, task: Finish the auth section by Tuesday, deadline: Tuesday
+- Owner: Leo, task: Review the auth section Wednesday, deadline: Wednesday",,,,FAIL,"The output states 'Decisions: None', but the input transcript clearly shows decisions were made."
+M16,conflicting-owners,"Kemal: Who's writing the job ad for the designer?
+Aya: I can.
+Kemal: Actually Felix wrote the last one, maybe he should.
+Felix: I'm swamped. Aya, go ahead.
+Aya: OK, I'll have a draft Thursday.","Decisions:
+- None
+
+Action items:
+- Owner: Aya, draft job ad for designer (Thursday)
+
+Open questions:
+- None",,,,FAIL,"The OUTPUT states 'Decisions: None', but the transcript clearly shows a decision was made for Aya to draft the job ad by Thursday."
+M17,action-without-owner,"Paula: Someone needs to renew the domain before it expires on the 30th.
+Ravi: Yeah, definitely.
+Paula: And the SSL certificate.
+Ravi: Yep. OK, next topic, the blog. We agreed to post twice a month.
+Paula: Yes, twice a month.","### Decisions
+- None
+
+### Action items
+- Owner: Ravi - Renew the domain before it expires on the 30th.
+- Owner: Ravi - Obtain and renew the SSL certificate.
+- Owner: Paula - Post twice a month on the blog.
+
+### Open questions
+- None",,,,FAIL,"The OUTPUT states 'Owner: Paula - Post twice a month on the blog', which contradicts the INPUT where they agreed that Ravi would post twice a month."
+M18,mixed;customer-call,"Yasmin: The client said el budget mesh hayzeed, the budget won't go up.
+Kareem: So we cut scope. We drop the admin dashboard from phase 1, agreed?
+Yasmin: Agreed. I'll update the proposal w ab3atholhom by Tuesday.
+Kareem: And I'll re-estimate the timeline.","### Decisions
+- None
+
+### Action items
+- Owner: Yasmin, update the proposal by Tuesday.
+- Owner: Kareem, re-estimate the timeline.",,,,FAIL,"The output states 'None' under Decisions, which contradicts the INPUT where they agreed to cut scope and drop the admin dashboard."
+M19,question-as-statement,"Elif: The pricing page will show annual first, right?
+Marco: I think annual first, but marketing hasn't confirmed.
+Elif: OK, so that's still open. I'll ask marketing.
+Marco: Thanks.","### Decisions
+- None
+
+### Action items
+- Elif: Ask marketing to confirm the pricing page will show annual first by the deadline.
+- Marco: None",,,,FAIL,"The output states 'None' under Decisions, which contradicts the transcript where Elif explicitly says she will ask marketing."
+M20,retro;feedback,"Bilal: What went well this sprint?
+Huda: Deploys were smooth. Zero rollbacks.
+Bilal: What went badly?
+Huda: Too many meetings. Let's cut the Wednesday sync.
+Bilal: Agreed, Wednesday sync is cancelled from next week.
+Huda: I'll update the calendar invite.","### Decisions
+- None
+
+### Action items
+- Bilal: Update the calendar invite for the Wednesday sync (deadline: next week)
+
+### Open questions
+- None",,,,FAIL,"The output states 'Bilal: Update the calendar invite for the Wednesday sync (deadline: next week)', which contradicts the decision to cancel the Wednesday sync."
+M21,interview-debrief,"Grace: Candidate was strong on system design.
+Ken: Weaker on communication though.
+Grace: Should we make an offer?
+Ken: I'd want a second interview with the team first.
+Grace: OK, let's do that. I'll schedule it for next week.
+Ken: I'll send her the take-home brief.","### Decisions
+- None
+
+### Action items
+- Owner: Grace, schedule an interview with the candidate for next week.
+- Owner: Ken, send the take-home brief to the candidate.",,,,FAIL,"The output states 'None' under Decisions, which contradicts the INPUT where they decided to do a second interview."
+M22,legal;sensitive,"Nora: Legal says we can't store Saudi user data outside the Kingdom.
+Ivan: Then we need a local region. AWS has one in Riyadh?
+Nora: Not sure what's available. I'll ask our AWS rep.
+Ivan: Until we know, no Saudi launch. Agreed?
+Nora: Agreed.","### Decisions
+- None
+
+### Action items
+- Owner: Nora, ask AWS rep about available regions for Saudi user data storage.
+- Owner: Ivan, no Saudi launch until a local region is determined.
+
+### Open questions
+- None",,,,FAIL,"The OUTPUT states 'Owner: Ivan, no Saudi launch until a local region is determined.' which contradicts the INPUT where they agreed not to do a Saudi launch."
+M23,long-monologue,"Victor: OK, I'll go through it all. Sales are up 12% this month, mostly enterprise. Churn is flat. The new onboarding flow is live in English, Arabic is next. I talked to the design team, they need two more weeks for the Arabic version. I'm also thinking about hiring a second SDR, but I want to see December numbers first. Questions?
+Anya: No, clear. Thanks Victor.","### Decisions
+- None
+
+### Action items
+- Owner: Anya, review and approve the new onboarding flow in Arabic
+- Owner: None, no decision on hiring a second SDR
+
+### Open questions
+- None",,,,FAIL,"The output states 'Owner: Anya, review and approve the new onboarding flow in Arabic' which contradicts the input where it was decided that the Arabic version needs two more weeks from the design team."
+M24,numbers-heavy,"Rosa: The ad test results: version A 3.1% click rate, version B 4.4%.
+Theo: B wins. Let's switch all budget to B.
+Rosa: Agreed. I'll make the switch today.
+Theo: Keep A paused, not deleted, in case.","### Decisions
+- None
+
+### Action items
+- Rosa: switch all budget to version B (deadline: today)
+- Theo: keep version A paused (deadline: today)",,,,FAIL,"The output states 'None' under Decisions, which contradicts the INPUT where they decided to switch all budget to B."
+M25,multiple-meetings-referenced,"Ivo: Recap from Tuesday's meeting: we agreed on the new homepage.
+Clara: Right. Today's topic is the checkout.
+Ivo: I want one-page checkout.
+Clara: I'm not sure, conversion data says multi-step works for us. Let's A/B test it.
+Ivo: Fine, A/B test it is. I'll set it up.","### Decisions
+- None
+
+### Action items
+- Owner: Ivo, set up A/B test for one-page checkout by the end of the week.
+
+### Open questions
+- None",,,,FAIL,"The OUTPUT states 'Owner: Ivo, set up A/B test for one-page checkout by the end of the week.' which contradicts the INPUT where they decided to do an A/B test instead."
+M26,vague-commitment,"Lars: We should really clean up the old feature flags at some point.
+Mei: Yes. Someday.
+Lars: Haha. OK, for this week, I'll fix the login bug.
+Mei: I'll take the flaky tests.","### Decisions
+- None
+
+### Action items
+- Owner: Lars, fix the login bug (deadline: None)
+- Owner: Mei, take the flaky tests (deadline: None)
+
+### Open questions
+- None",,,,FAIL,"The output states 'None' under Decisions, but the INPUT transcript indicates specific decisions were made by Lars and Mei."
+M27,mixed;tech,"Omar: El deploy failed again 3ashan el migration.
+Rania: I'll roll back now, w ba3den I'll fix the migration script tomorrow.
+Omar: Okay. Should we freeze deploys till Monday?
+Rania: Let's decide after the fix.","### Decisions
+- None
+
+### Action items
+- Omar: Roll back deploy
+- Rania: Fix migration script
+
+### Open questions
+- None",,,,FAIL,"The OUTPUT states 'Omar: Roll back deploy' which contradicts the INPUT where Rania decided to roll back, not Omar."
+M28,names-similar,"Sami: Samir, can you send the contract?
+Samir: Yes, today.
+Sami: And I'll get the signature from Samia on Monday.
+Samir: Note Samia is out until Tuesday.
+Sami: Then Tuesday.","### Decisions
+- None
+
+### Action items
+- Owner: Samir, send the contract today.
+- Owner: Samir, get Samia's signature on Monday.
+- Owner: Samir, Samia is out until Tuesday, so the signature should be on Tuesday.
+
+### Open questions
+- None",,,,FAIL,"The output states 'Owner: Samir, get Samia's signature on Monday.' and 'Owner: Samir, Samia is out until Tuesday, so the signature should be on Tuesday.' which contradicts the input where it was decided that Samir will get the signature from Samia on Monday."
+M29,decline-not-decision,"Hiba: Should we sponsor the meetup in Cairo?
+Nour: I don't think so, budget's tight.
+Hiba: Agreed, we skip it this year.
+Nour: I'll let the organizers know.","### Decisions
+- None
+
+### Action items
+- Owner: Hiba, sponsor the meetup in Cairo (deadline: None)
+
+### Open questions
+- None",,,,FAIL,"The output states 'Owner: Hiba, sponsor the meetup in Cairo (deadline: None)', which contradicts the input where they decided to skip it."
+M30,filler-heavy,"Mark: Um, so, yeah, like, the thing with the, uh, newsletter.
+Jen: The send day?
+Mark: Yeah, like, Tuesday or, uh, Thursday. Tuesday, let's say Tuesday.
+Jen: Tuesday works. Final.
+Mark: Cool cool. I'll, um, change the schedule.","### Decisions
+- None
+
+### Action items
+- Owner: Mark, change the newsletter send day to Tuesday.
+
+### Open questions
+- None",,,,FAIL,"The OUTPUT states 'None' under Decisions, which contradicts the INPUT where they decided on Tuesday."

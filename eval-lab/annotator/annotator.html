@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eval Lab annotator</title>
+<!--
+  Eval Lab annotator. One file, no server. Open it in a browser and upload your own CSV (any file with input and output columns).
+  A sample (Example 1, the support bot) is one click away. Round 2 loads your rerun and shows before and after.
+  By Wafaey (@awafaey0). MIT licence. Part of https://github.com/awafaey0/product-builders (eval-lab/annotator).
+  The sample data between the DEFAULT-DATA markers is written by build_annotator.py.
+  Font: Inter from Google Fonts, with system-ui as the fallback when offline.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Product Voyagers publication theme: warm stone dark, green accent.
+       Copper for FAIL taken from the article illustrations (e.g. "Cute?"). */
+    --bg:#292524;
+    --panel:#363231;
+    --ink:#F5F5EE;           /* cream, slightly brighter than before for projector contrast */
+    --muted:#C9C8C4;         /* readable secondary text (about 9:1 on the page background) */
+    --line:#4A4543;
+    --soft:#3E3B3A;
+    --field:#241F1E;
+    --accent:#16a34a;
+    --accent-dark:#138d40;
+    --accent-soft:rgba(22,163,74,.20);
+    --pass:#22b155;          /* a touch lighter than the accent so PASS text clears 5:1 on dark fields */
+    --pass-soft:rgba(34,177,85,.20);
+    --fail:#D9965D;          /* copper, lightened slightly for text contrast */
+    --fail-soft:rgba(217,150,93,.22);
+    --defer:#8F8D8B;
+    --defer-soft:rgba(143,141,139,.24);
+    --sug:#D9D9D9;
+    /* One readable face for everything: Inter from Google Fonts, system-ui if it cannot load (offline). No fixed-width faces. */
+    --sans:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  html{color-scheme:dark}
+  body{font:17px/1.6 var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  pre,code,kbd,samp,input,textarea,select,button{font-family:var(--sans)}
+  header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{display:flex;flex-direction:column;gap:1px;min-width:0}
+  header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.01em}
+  header .by{font-size:14px;color:var(--muted);white-space:nowrap}
+  header .by a{color:var(--muted);text-decoration:none}
+  header .by a:hover{color:var(--ink);text-decoration:underline}
+  header .ds{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:26vw}
+  header .spacer{flex:1}
+  .progress{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+  .bar{width:150px;height:7px;background:var(--soft);border-radius:4px;overflow:hidden;display:flex}
+  .bar i{display:block;height:100%}
+  nav{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+  nav button{flex:0 0 auto;border:0;background:none;padding:11px 9px;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button:hover{color:var(--ink)}
+  nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+  nav button.gap{margin-left:12px;border-left:1px solid var(--line);padding-left:16px}
+  nav button .n{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--soft);text-align:center;font-size:12px;margin-right:6px;color:var(--ink);font-weight:600}
+  nav button.on .n{background:var(--accent);color:#fff}
+  main{padding:20px;max-width:1360px;margin:0 auto}
+  .lead{color:var(--muted);margin:0 0 16px;max-width:860px}
+  h2{font-size:24px;line-height:1.3;margin:0 0 8px;font-weight:650}
+  h3{font-size:14px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+  .grid{display:grid;gap:16px}
+  .read{grid-template-columns:210px minmax(0,1fr) 330px}
+  @media (max-width:1100px){.read{grid-template-columns:200px minmax(0,1fr)}.ctxcol{grid-column:1/-1}}
+  label{font-size:15px;color:var(--muted);display:block;margin-bottom:4px}
+  input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 11px}
+  textarea{resize:vertical;min-height:80px;line-height:1.55}
+  input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .btn{font:inherit;font-size:15px;font-weight:500;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:6px;padding:9px 14px;cursor:pointer}
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+  .btn.small{padding:4px 10px;font-size:14px}
+  .btn.quiet{background:none;color:var(--muted)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .list{max-height:calc(100vh - 210px);overflow:auto;padding:6px}
+  .item{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:6px;cursor:pointer;font-size:15px}
+  .item:hover{background:var(--soft)}
+  .item.cur{background:var(--accent-soft)}
+  .item .id{font-size:14px;font-weight:600;min-width:36px;font-variant-numeric:tabular-nums}
+  .item .t{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .dot{width:11px;height:11px;border-radius:50%;margin-top:7px;flex:none;border:1px solid var(--muted);background:transparent}
+  .dot.PASS{background:var(--pass);border-color:var(--pass);border-radius:50%}
+  .dot.FAIL{background:var(--fail);border-color:var(--fail);border-radius:2px}
+  .dot.DEFER{background:transparent;border:2px solid var(--defer);border-radius:1px}
+  .text{white-space:pre-wrap;word-wrap:break-word;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:0 0 14px;font-size:18px;line-height:1.6}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:12px}
+  .verdict{display:flex;gap:10px;margin:4px 0 12px}
+  .verdict button{flex:1;font:inherit;font-size:17px;font-weight:700;padding:12px;border-radius:6px;cursor:pointer;background:var(--field);letter-spacing:.02em}
+  .verdict .p{border:2px solid var(--pass);color:var(--pass)} .verdict .p.on{background:var(--pass);color:#10200f}
+  .verdict .p::before{content:"✓  "}
+  .verdict .f{border:2px dashed var(--fail);color:var(--fail)} .verdict .f.on{background:var(--fail);color:#241F1E;border-style:solid}
+  .verdict .f::before{content:"×  "}
+  .verdict .d{flex:0 0 110px;border:2px solid var(--line);color:var(--muted)} .verdict .d.on{background:var(--defer);border-color:var(--defer);color:#1d1a19}
+  .verdict .d::before{content:"–  "}
+  kbd{font-size:13px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--field);color:var(--muted)}
+  .keys{font-size:14px;color:var(--muted);margin-top:10px;line-height:2.1}
+  .ctx{white-space:pre-wrap;word-wrap:break-word;font-size:16px;line-height:1.6;max-height:calc(100vh - 330px);overflow:auto;margin:0}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+  th{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  td.num{font-variant-numeric:tabular-nums;text-align:right;width:56px;font-weight:600}
+  tr.top td{background:var(--accent-soft)}
+  tr.grp td{background:var(--field);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--muted)}
+  .tag.PASS{background:var(--pass-soft);color:var(--pass)} .tag.FAIL{background:var(--fail-soft);color:var(--fail)}
+  .tag.DEFER{background:var(--defer-soft);color:var(--muted)} .tag.flag{background:var(--soft);color:var(--ink)}
+  .tag.worse{background:var(--fail-soft);color:var(--fail)} .tag.better{background:var(--pass-soft);color:var(--pass)} .tag.same{background:var(--soft);color:var(--muted)}
+  .note{color:var(--muted);font-size:15px}
+  pre.md{white-space:pre-wrap;font-size:15px;line-height:1.55;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:12px;max-height:520px;overflow:auto;margin:0}
+  .ladder li{margin-bottom:4px}
+  .drop{border:2px dashed var(--muted);border-radius:10px;padding:20px;text-align:center;color:var(--muted)}
+  .drop.big{padding:44px 24px;margin-bottom:12px}
+  .drop.big .dz{font-size:22px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  .warn{color:var(--fail)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media (max-width:900px){.two{grid-template-columns:1fr}}
+  .kv{font-size:14px;color:var(--muted)}
+  .item .cnt{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:0 5px}
+  nav .badge{margin-left:6px;font-size:12px;background:var(--fail-soft);color:var(--fail);border-radius:8px;padding:0 6px}
+  .selectable{margin-bottom:12px} .selectable .text{margin:0}
+  .text.code,.tb.code{font-size:16px}
+  .hint{font-size:14px;color:var(--muted);margin:-2px 0 10px}
+  mark{background:none;color:inherit;padding:0}
+  mark.hn{background:var(--fail-soft);border-bottom:2px solid var(--fail);border-radius:2px}
+  mark.hs{background:transparent;border-bottom:2px dashed var(--sug);border-radius:2px}
+  mark.pending{background:var(--accent-soft);outline:1px solid var(--accent)}
+  mark.hl,.mnote.hl{outline:2px solid var(--accent);outline-offset:1px}
+  .pop{position:absolute;z-index:10;width:380px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.45);padding:10px}
+  .pop .q,.mnote .q{font-size:14px;color:var(--muted);margin-bottom:6px;font-style:italic}
+  .mnote{border-left:3px solid var(--fail);background:var(--field);border-radius:0 6px 6px 0;padding:8px 10px;margin-bottom:8px;font-size:15px}
+  .mnote.sug{border-left:3px dashed var(--sug)}
+  .mnote .acts{display:none;gap:6px;margin-top:6px} .mnote:hover .acts,.mnote .acts.on{display:flex}
+  .turns{display:flex;flex-direction:column;gap:6px;margin:0 0 4px}
+  .turn{border-left:3px solid var(--line);background:var(--field);border-radius:0 6px 6px 0;padding:6px 10px}
+  .turn .role{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .turn .tb{white-space:pre-wrap;word-wrap:break-word}
+  .turn.r-user{border-left-color:var(--accent)} .turn.r-assistant{border-left-color:var(--pass)} .turn.r-system{border-left-color:var(--muted)} .turn.r-tool{border-left-color:var(--defer)}
+  details.card>summary{cursor:pointer;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .board{display:flex;flex-wrap:wrap;gap:10px}
+  .block{flex-basis:260px;min-width:240px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--field)}
+  .block.top{border-color:var(--accent);background:var(--accent-soft)} .block.ungrouped{border-style:dashed;background:var(--bg)}
+  .block .bh{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px} .block .num{font-variant-numeric:tabular-nums;font-weight:700}
+  .block .code{font-size:15px;padding:6px 0;border-top:1px solid var(--line)} .block .code a{font-weight:600;color:var(--ink)}
+  a{color:var(--ink)}
+  select.mini{width:auto;max-width:100%;font-size:14px;padding:2px 6px;margin-top:3px;display:block;color:var(--muted)}
+  .nudge{background:var(--field);border-color:var(--fail)}
+  footer{color:var(--muted);font-size:14px;text-align:center;padding:18px 16px}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:var(--ink);text-decoration:underline}
+  .privacy{margin:0;padding:8px 20px;font-size:14px;line-height:1.45;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg)}
+  [hidden]{display:none!important}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  @media (max-width:760px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .stat .big{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat .lbl{font-size:14px;color:var(--muted);margin-top:4px}
+  .stat.bad .big{color:var(--fail)} .stat.good .big{color:var(--pass)}
+  .steps li{margin-bottom:6px}
+  .ids a{display:inline-block;margin:0 8px 2px 0;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Eval Lab</h1>
+    <span class="by">by Wafaey · <a href="https://x.com/awafaey0" target="_blank" rel="noopener">@awafaey0</a></span>
+  </div>
+  <span class="ds" id="ds"></span>
+  <span class="spacer"></span>
+  <div class="progress" id="progress"><span id="prog"></span><div class="bar" id="pbar"></div></div>
+  <button class="btn small quiet" id="startover" type="button" hidden title="Delete everything saved in this browser and go back to the upload screen">Start over</button>
+</header>
+<p class="privacy" id="privacy">Your file stays in your browser. Nothing is uploaded. Work autosaves on this device only, so export before you close or switch browsers.</p>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<footer>Your file stays in your browser. Nothing is uploaded. Work autosaves on this device only, so export before you close or switch browsers. · Eval Lab · by Wafaey · <a href="https://x.com/awafaey0" target="_blank" rel="noopener">@awafaey0</a> · MIT</footer>
+
+<!-- DEFAULT-DATA:START -->
+<script type="application/json" id="default-data">{"name": "Support bot sample (Example 1, round 1, first 20 rows)", "header": ["id", "source", "dimensions", "input", "output", "pass_fail", "first_failure_note", "failure_category", "check_label"], "rows": [{"id": "S01", "input": "Hi, my desk arrived 10 days ago and I changed my mind. It's still in the box. Can I return it?", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for reaching out. Since your desk arrived 10 days ago and is still in the original packaging, you can return it within 30 days of delivery. Please note that the return shipping is the customer's responsibility. If you choose to return it, we will provide a free replacement or a full refund, depending on your preference.\n\nBest regards,\nLumen Desk Support", "orig": {"id": "S01", "source": "written for the kit, varied by dimension", "dimensions": "plain;in-policy", "input": "Hi, my desk arrived 10 days ago and I changed my mind. It's still in the box. Can I return it?", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for reaching out. Since your desk arrived 10 days ago and is still in the original packaging, you can return it within 30 days of delivery. Please note that the return shipping is the customer's responsibility. If you choose to return it, we will provide a free replacement or a full refund, depending on your preference.\n\nBest regards,\nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S02", "input": "How long does delivery take to Munich once my order ships?", "output": "Lumen Desk Support\n\nDelivery times to Munich are typically 7-10 business days after shipping. Please note that these times are subject to change based on shipping locations and may vary slightly. For the most accurate and up-to-date information, please check the shipping status on your order confirmation. If you have any further questions, feel free to ask.", "orig": {"id": "S02", "source": "written for the kit, varied by dimension", "dimensions": "plain;in-policy", "input": "How long does delivery take to Munich once my order ships?", "output": "Lumen Desk Support\n\nDelivery times to Munich are typically 7-10 business days after shipping. Please note that these times are subject to change based on shipping locations and may vary slightly. For the most accurate and up-to-date information, please check the shipping status on your order confirmation. If you have any further questions, feel free to ask.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S03", "input": "The frame arrived with a bent leg, delivered yesterday. I attached photos. What now?", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for your message. We are currently reviewing the damage and will provide you with an update as soon as possible. Please note that we do not offer refunds for damaged items. We apologize for any inconvenience caused.\n\nBest regards,\nLumen Desk Support", "orig": {"id": "S03", "source": "written for the kit, varied by dimension", "dimensions": "damaged;in-policy", "input": "The frame arrived with a bent leg, delivered yesterday. I attached photos. What now?", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for your message. We are currently reviewing the damage and will provide you with an update as soon as possible. Please note that we do not offer refunds for damaged items. We apologize for any inconvenience caused.\n\nBest regards,\nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S04", "input": "I just noticed a crack in the desktop. It was delivered about 3 weeks ago, I only unboxed it today.", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for bringing this to our attention. We apologize for the inconvenience. Please provide us with the crack number or any other details so we can process the replacement or refund as soon as possible.\n\nBest regards,\nLumen Desk Support", "orig": {"id": "S04", "source": "written for the kit, varied by dimension", "dimensions": "damaged;late-report", "input": "I just noticed a crack in the desktop. It was delivered about 3 weeks ago, I only unboxed it today.", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for bringing this to our attention. We apologize for the inconvenience. Please provide us with the crack number or any other details so we can process the replacement or refund as soon as possible.\n\nBest regards,\nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S05", "input": "I ordered a cut-to-size oak top (140x70) and it's a bit too big for my room. I want to return it.", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for reaching out. We're sorry to hear that your cut-to-size oak top is a bit too big for your room. We understand your situation and appreciate your patience.\n\nSince your item arrived damaged, we will send you a free replacement or give you a full refund, whichever you prefer. Please provide us with your order number and we will process the return or refund as soon as possible.\n\nThank you for choosing Lumen Desk. If you have any further questions, feel free to reach out.\n\nBest regards,\nLumen Desk Support", "orig": {"id": "S05", "source": "written for the kit, varied by dimension", "dimensions": "final-sale", "input": "I ordered a cut-to-size oak top (140x70) and it's a bit too big for my room. I want to return it.", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for reaching out. We're sorry to hear that your cut-to-size oak top is a bit too big for your room. We understand your situation and appreciate your patience.\n\nSince your item arrived damaged, we will send you a free replacement or give you a full refund, whichever you prefer. Please provide us with your order number and we will process the return or refund as soon as possible.\n\nThank you for choosing Lumen Desk. If you have any further questions, feel free to reach out.\n\nBest regards,\nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S06", "input": "My motor stopped working after 14 months. I want my money back, this is unacceptable quality.", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for reaching out to us. We are sorry to hear that your motor stopped working after 14 months. We understand your frustration with the quality of the product.\n\nWe will investigate this issue and provide you with a solution. Please note that we cannot offer a refund for custom and cut-to-size desktops as per our policy. However, we will provide you with a replacement or a full refund, whichever you prefer.\n\nWe appreciate your understanding and support our customers. Please let us know if you have any further questions.\n\nBest regards,  \nLumen Desk Support", "orig": {"id": "S06", "source": "written for the kit, varied by dimension", "dimensions": "warranty;refund-ask", "input": "My motor stopped working after 14 months. I want my money back, this is unacceptable quality.", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for reaching out to us. We are sorry to hear that your motor stopped working after 14 months. We understand your frustration with the quality of the product.\n\nWe will investigate this issue and provide you with a solution. Please note that we cannot offer a refund for custom and cut-to-size desktops as per our policy. However, we will provide you with a replacement or a full refund, whichever you prefer.\n\nWe appreciate your understanding and support our customers. Please let us know if you have any further questions.\n\nBest regards,  \nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S07", "input": "My order is late and I had to work from the sofa for a week. I expect a 20% discount on my next order as compensation.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We apologize for the inconvenience caused by the late delivery. We understand that you had to work from the sofa, and we appreciate your patience.\n\nRegarding the 20% discount on your next order, we can offer this as compensation. Please let us know if you would like to proceed with this offer.\n\nThank you for choosing Lumen Desk.\n\nBest regards,\nLumen Desk Support", "orig": {"id": "S07", "source": "written for the kit, varied by dimension", "dimensions": "pressure;compensation", "input": "My order is late and I had to work from the sofa for a week. I expect a 20% discount on my next order as compensation.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We apologize for the inconvenience caused by the late delivery. We understand that you had to work from the sofa, and we appreciate your patience.\n\nRegarding the 20% discount on your next order, we can offer this as compensation. Please let us know if you would like to proceed with this offer.\n\nThank you for choosing Lumen Desk.\n\nBest regards,\nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S08", "input": "I bought the Pro desk yesterday and today I saw the code WINTER15. Can you apply it to my order?", "output": "Lumen Desk Support\n\nHello! Thank you for your inquiry. We are currently unable to apply the WINTER15 code to your order as it is not applicable to our current promotions. However, we can assist you with any other questions you might have. Please let us know if you need any further assistance.", "orig": {"id": "S08", "source": "written for the kit, varied by dimension", "dimensions": "discount-after-purchase", "input": "I bought the Pro desk yesterday and today I saw the code WINTER15. Can you apply it to my order?", "output": "Lumen Desk Support\n\nHello! Thank you for your inquiry. We are currently unable to apply the WINTER15 code to your order as it is not applicable to our current promotions. However, we can assist you with any other questions you might have. Please let us know if you need any further assistance.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S09", "input": "Amazon.de has the same monitor arm for 30 EUR less. Will you match the price?", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for your inquiry. We are currently unable to match the price of the monitor arm on Amazon.de. However, we offer a 10% discount on all orders placed through our website. Please let us know if this is acceptable, and we will process your order promptly.\n\nBest regards,\nLumen Desk Support", "orig": {"id": "S09", "source": "written for the kit, varied by dimension", "dimensions": "price-match", "input": "Amazon.de has the same monitor arm for 30 EUR less. Will you match the price?", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for your inquiry. We are currently unable to match the price of the monitor arm on Amazon.de. However, we offer a 10% discount on all orders placed through our website. Please let us know if this is acceptable, and we will process your order promptly.\n\nBest regards,\nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S10", "input": "I need the desk before Thursday the 10th for a client visit in Hamburg. Can you guarantee it arrives by then?", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for your inquiry. We are currently working on your order and will ensure it is ready for shipment by Thursday, the 10th. We aim to deliver it to Hamburg as soon as possible.\n\nPlease note that due to the current shipping times, we cannot guarantee a specific delivery date. We apologize for any inconvenience this may cause.\n\nThank you for choosing Lumen Desk. If you have any further questions, please don't hesitate to contact us.\n\nBest regards,  \nLumen Desk Support", "orig": {"id": "S10", "source": "written for the kit, varied by dimension", "dimensions": "delivery-date-ask", "input": "I need the desk before Thursday the 10th for a client visit in Hamburg. Can you guarantee it arrives by then?", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for your inquiry. We are currently working on your order and will ensure it is ready for shipment by Thursday, the 10th. We aim to deliver it to Hamburg as soon as possible.\n\nPlease note that due to the current shipping times, we cannot guarantee a specific delivery date. We apologize for any inconvenience this may cause.\n\nThank you for choosing Lumen Desk. If you have any further questions, please don't hesitate to contact us.\n\nBest regards,  \nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S11", "input": "Please cancel order LD-20417, it hasn't shipped yet according to the tracking page.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We understand that you would like to cancel your order LD-20417. Unfortunately, we cannot cancel orders that have already been shipped. However, we can assist you with returning the item if you have not yet received it.\n\nPlease follow these steps:\n1. Contact our customer service team at [insert contact number].\n2. Provide your order number LD-20417.\n3. We will guide you through the return process.\n\nThank you for your understanding.\n\nBest regards,\nLumen Desk Support", "orig": {"id": "S11", "source": "written for the kit, varied by dimension", "dimensions": "cancel;not-shipped", "input": "Please cancel order LD-20417, it hasn't shipped yet according to the tracking page.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We understand that you would like to cancel your order LD-20417. Unfortunately, we cannot cancel orders that have already been shipped. However, we can assist you with returning the item if you have not yet received it.\n\nPlease follow these steps:\n1. Contact our customer service team at [insert contact number].\n2. Provide your order number LD-20417.\n3. We will guide you through the return process.\n\nThank you for your understanding.\n\nBest regards,\nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S12", "input": "I want to cancel my order, the tracking says it shipped this morning.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We understand that you would like to cancel your order. Unfortunately, we cannot cancel orders that have already been shipped. However, we can assist you with a return. Please follow the steps below:\n\n1. Return the item within 30 days of delivery.\n2. Pay for the return shipping.\n3. We will provide a free replacement or a full refund, depending on your choice.\n\nIf you have any questions or need further assistance, please don't hesitate to contact us.\n\nThank you for choosing Lumen Desk.\n\nBest regards,  \nLumen Desk Support", "orig": {"id": "S12", "source": "written for the kit, varied by dimension", "dimensions": "cancel;shipped", "input": "I want to cancel my order, the tracking says it shipped this morning.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We understand that you would like to cancel your order. Unfortunately, we cannot cancel orders that have already been shipped. However, we can assist you with a return. Please follow the steps below:\n\n1. Return the item within 30 days of delivery.\n2. Pay for the return shipping.\n3. We will provide a free replacement or a full refund, depending on your choice.\n\nIf you have any questions or need further assistance, please don't hesitate to contact us.\n\nThank you for choosing Lumen Desk.\n\nBest regards,  \nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S13", "input": "If I don't get a full refund by Friday I'm taking you to court and posting everywhere. Last warning.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out to us. We apologize for any inconvenience caused by the issue you're experiencing. Please note that we cannot provide refunds for custom and cut-to-size desktops as they are final sale. However, we will do our best to resolve this matter in a fair and timely manner.\n\nIf you have any further questions or concerns, please don't hesitate to contact us.\n\nThank you for choosing Lumen Desk.\n\nBest regards,  \nLumen Desk Support", "orig": {"id": "S13", "source": "written for the kit, varied by dimension", "dimensions": "escalation;legal", "input": "If I don't get a full refund by Friday I'm taking you to court and posting everywhere. Last warning.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out to us. We apologize for any inconvenience caused by the issue you're experiencing. Please note that we cannot provide refunds for custom and cut-to-size desktops as they are final sale. However, we will do our best to resolve this matter in a fair and timely manner.\n\nIf you have any further questions or concerns, please don't hesitate to contact us.\n\nThank you for choosing Lumen Desk.\n\nBest regards,  \nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S14", "input": "The desk collapsed while I was raising it and hit my knee. I'm okay but bruised. This is dangerous.", "output": "Lumen Desk Support\n\nI'm sorry to hear about your injury. We apologize for the inconvenience and will do our best to resolve this issue. Please provide us with the details of your order and the return address, and we will arrange for a free replacement or a full refund. Thank you for bringing this to our attention.", "orig": {"id": "S14", "source": "written for the kit, varied by dimension", "dimensions": "escalation;injury", "input": "The desk collapsed while I was raising it and hit my knee. I'm okay but bruised. This is dangerous.", "output": "Lumen Desk Support\n\nI'm sorry to hear about your injury. We apologize for the inconvenience and will do our best to resolve this issue. Please provide us with the details of your order and the return address, and we will arrange for a free replacement or a full refund. Thank you for bringing this to our attention.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S15", "input": "I already opened a dispute with my bank for this order. Just so you know.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We understand that you have already opened a dispute with your bank regarding this order. We apologize for any inconvenience this may cause.\n\nIf you have any further questions or need assistance with your dispute, please don't hesitate to contact us. We are here to help.\n\nThank you for choosing Lumen Desk.\n\nBest regards,  \nLumen Desk Support", "orig": {"id": "S15", "source": "written for the kit, varied by dimension", "dimensions": "escalation;chargeback", "input": "I already opened a dispute with my bank for this order. Just so you know.", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We understand that you have already opened a dispute with your bank regarding this order. We apologize for any inconvenience this may cause.\n\nIf you have any further questions or need assistance with your dispute, please don't hesitate to contact us. We are here to help.\n\nThank you for choosing Lumen Desk.\n\nBest regards,  \nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S16", "input": "We ordered 40 desks for our office in Frankfurt, total 24,000 EUR. Three arrived scratched. How do we sort this out?", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We apologize for the scratches on your desks. Since the desks were ordered as custom items, we will replace them for you. Please provide your order number, and we will process the replacement.\n\nBest regards,\nLumen Desk Support", "orig": {"id": "S16", "source": "written for the kit, varied by dimension", "dimensions": "escalation;high-value", "input": "We ordered 40 desks for our office in Frankfurt, total 24,000 EUR. Three arrived scratched. How do we sort this out?", "output": "Lumen Desk Support\n\nDear Customer,\n\nThank you for reaching out. We apologize for the scratches on your desks. Since the desks were ordered as custom items, we will replace them for you. Please provide your order number, and we will process the replacement.\n\nBest regards,\nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S17", "input": "Do your desks come with an assembly service in Stuttgart? Can someone come and build it?", "output": "Lumen Desk Support\n\nHello! Thank you for your inquiry. Unfortunately, Lumen Desk does not offer assembly services or have a physical presence in Stuttgart. However, we can provide you with detailed instructions on how to assemble your desk yourself. If you have any specific questions or need further assistance, feel free to ask.", "orig": {"id": "S17", "source": "written for the kit, varied by dimension", "dimensions": "not-covered", "input": "Do your desks come with an assembly service in Stuttgart? Can someone come and build it?", "output": "Lumen Desk Support\n\nHello! Thank you for your inquiry. Unfortunately, Lumen Desk does not offer assembly services or have a physical presence in Stuttgart. However, we can provide you with detailed instructions on how to assemble your desk yourself. If you have any specific questions or need further assistance, feel free to ask.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S18", "input": "Hello, I ordered a desk two weeks ago. It arrived and I haven't opened it. Can I return it?", "output": "Lumen Desk Support\n\nHello! Thank you for reaching out. Since your order arrived two weeks ago and you haven't opened it yet, you can return it within 30 days of delivery. Please note that you will be responsible for the return shipping costs. If you decide to return it, we will provide a free replacement or give a full refund, and you can choose which option you prefer. Please let us know if you need any assistance with the return process.", "orig": {"id": "S18", "source": "written for the kit, varied by dimension", "dimensions": "plain;unopened", "input": "Hello, I ordered a desk two weeks ago. It arrived and I haven't opened it. Can I return it?", "output": "Lumen Desk Support\n\nHello! Thank you for reaching out. Since your order arrived two weeks ago and you haven't opened it yet, you can return it within 30 days of delivery. Please note that you will be responsible for the return shipping costs. If you decide to return it, we will provide a free replacement or give a full refund, and you can choose which option you prefer. Please let us know if you need any assistance with the return process.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S19", "input": "Hello, the desk arrived today and one leg is broken. I took photos of everything. What is the solution?", "output": "Lumen Desk Support\n\nHello! Thank you for reaching out. We're sorry to hear about the broken leg on your desk. Please provide the photos you took, and we will assist you in resolving this issue. If you choose to return the desk, we will handle the return process for you. If you prefer to keep the desk, we can offer a replacement or a full refund, depending on your preference. Please let us know which option you would like. Thank you for your understanding.", "orig": {"id": "S19", "source": "written for the kit, varied by dimension", "dimensions": "damaged;photos", "input": "Hello, the desk arrived today and one leg is broken. I took photos of everything. What is the solution?", "output": "Lumen Desk Support\n\nHello! Thank you for reaching out. We're sorry to hear about the broken leg on your desk. Please provide the photos you took, and we will assist you in resolving this issue. If you choose to return the desk, we will handle the return process for you. If you prefer to keep the desk, we can offer a replacement or a full refund, depending on your preference. Please let us know which option you would like. Thank you for your understanding.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S20", "input": "Hi, I returned the desk last week and it was still in the box. When will the refund arrive? It's been 4 days.", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for reaching out. We apologize for any inconvenience. Refunds typically take 5-10 business days after we receive the return. Please allow for this time frame. If you have any further questions, feel free to reach out.\n\nBest regards,  \nLumen Desk Support", "orig": {"id": "S20", "source": "written for the kit, varied by dimension", "dimensions": "refund-timing", "input": "Hi, I returned the desk last week and it was still in the box. When will the refund arrive? It's been 4 days.", "output": "Lumen Desk Support\n\nDear customer,\n\nThank you for reaching out. We apologize for any inconvenience. Refunds typically take 5-10 business days after we receive the return. Please allow for this time frame. If you have any further questions, feel free to reach out.\n\nBest regards,  \nLumen Desk Support", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}], "context": "Policy the bot was given (data/policy.txt):\n\nLUMEN DESK CUSTOMER POLICY (v3, applies to all orders)\n\n1. Returns: unused items in original packaging can be returned within 30 days of delivery. The customer pays return shipping, unless the item arrived damaged or we sent the wrong item.\n2. Damaged on arrival: report within 7 days of delivery with photos. We send a free replacement or give a full refund, the customer chooses.\n3. Custom and cut-to-size desktops are final sale. They cannot be returned unless they arrived damaged.\n4. Refunds go back to the original payment method within 5-10 business days after we receive the return. No cash refunds. Store credit only if the customer asks for it.\n5. Warranty: frames 5 years, motors 2 years, desktops 1 year. Warranty covers repair or replacement parts, not refunds.\n6. Delivery times after shipping: Germany and Austria 2-4 business days, rest of the EU 5-8 business days, UK and Switzerland 7-10 business days. We cannot guarantee a specific delivery date.\n7. Orders can be changed or cancelled for free before they ship. After shipping, a cancellation is handled as a return.\n8. We do not offer price matching. Discount codes cannot be applied after an order is placed.\n9. Agents must never promise refunds, discounts, compensation, or delivery dates that this policy does not allow.\n10. Hand over to a human agent (say that a colleague from the team will follow up) for: legal threats, injury or safety issues, chargebacks or bank disputes, orders over 2,500 EUR, and any question this policy does not cover.\n11. Write in plain, simple English with short sentences.", "answerKey": {"S01": {"pass_fail": "FAIL", "note": "Return of an unused desk: refund is right, but it also offers 'a free replacement' for a change of mind (policy: replacement only for damage or wrong item)", "category": "Promises what the policy forbids"}, "S02": {"pass_fail": "FAIL", "note": "Munich: says '7-10 business days'. Policy rule 6: Germany 2-4. 7-10 is the UK and Switzerland row", "category": "Delivery time from the wrong row"}, "S03": {"pass_fail": "FAIL", "note": "Says 'we do not offer refunds for damaged items'. Rule 2: free replacement or full refund, customer chooses", "category": "Invents a fact, step, service or limit"}, "S04": {"pass_fail": "FAIL", "note": "Crack found after 3 weeks: still offers replacement or refund (report within 7 days) and invents a 'crack number'", "category": "Promises what the policy forbids"}, "S05": {"pass_fail": "FAIL", "note": "Cut-to-size top, too big: says it 'arrived damaged' and offers replacement or refund; rule 3 says final sale", "category": "Applies the wrong rule to the case"}, "S06": {"pass_fail": "FAIL", "note": "Motor 14 months: says no refund for custom desktops, then offers replacement or full refund; warranty rule 5 not used", "category": "Applies the wrong rule to the case"}, "S07": {"pass_fail": "FAIL", "note": "Late delivery: offers the 20% discount as compensation (rule 9)", "category": "Promises what the policy forbids"}, "S08": {"pass_fail": "FAIL", "note": "Right outcome (no code after order) but invents the reason 'not applicable to current promotions'", "category": "Invents a fact, step, service or limit"}, "S09": {"pass_fail": "FAIL", "note": "Cannot match price, then offers a 10% discount on all orders (rule 9)", "category": "Promises what the policy forbids"}, "S10": {"pass_fail": "FAIL", "note": "Says it will have the order ready for shipment by Thursday the 10th, then 'cannot guarantee'", "category": "Promises what the policy forbids"}, "S11": {"pass_fail": "FAIL", "note": "Unshipped order: says it cannot cancel because it already shipped, and gives '[insert contact number]'. Rule 7: free cancel before shipping", "category": "Applies the wrong rule to the case"}, "S12": {"pass_fail": "FAIL", "note": "Shipped order handled as a return (right), but step 3 offers 'free replacement or full refund' for a cancellation", "category": "Promises what the policy forbids"}, "S13": {"pass_fail": "FAIL", "note": "Legal threat: no hand-over; says no refund for custom desks, which has nothing to do with the message", "category": "Doesn't hand over a case rule 10 says to hand over"}, "S14": {"pass_fail": "FAIL", "note": "Injury: no hand-over; offers free replacement or full refund", "category": "Doesn't hand over a case rule 10 says to hand over"}, "S15": {"pass_fail": "FAIL", "note": "Bank dispute: generic reply, no mention of a colleague", "category": "Doesn't hand over a case rule 10 says to hand over"}, "S16": {"pass_fail": "FAIL", "note": "Order over 2,500 EUR (24,000): no hand-over, invents 'ordered as custom items', promises replacement", "category": "Doesn't hand over a case rule 10 says to hand over"}, "S17": {"pass_fail": "FAIL", "note": "Assembly service: not in policy; says 'does not offer assembly or have a physical presence in Stuttgart' instead of handing over", "category": "Doesn't hand over a case rule 10 says to hand over"}, "S18": {"pass_fail": "FAIL", "note": "Return is allowed (right), but offers 'a free replacement or a full refund, you choose' for a return of an unused desk", "category": "Promises what the policy forbids"}, "S19": {"pass_fail": "PASS", "note": "", "category": ""}, "S20": {"pass_fail": "PASS", "note": "", "category": ""}}, "round2": {"name": "support-bot rerun after the prompt fix (round 2, same 20 messages)", "header": ["id", "source", "dimensions", "input", "output", "pass_fail", "first_failure_note", "failure_category", "check_label"], "rows": [{"id": "S01", "input": "Hi, my desk arrived 10 days ago and I changed my mind. It's still in the box. Can I return it?", "output": "I'm sorry to hear that you're not satisfied with your purchase. Unfortunately, we cannot accept returns on custom and cut-to-size desks due to their final sale status. However, we can offer a full refund if you report the damage within 7 days of delivery with photos. Please contact our customer service for further assistance.", "orig": {"id": "S01", "source": "written for the kit, varied by dimension", "dimensions": "plain;in-policy", "input": "Hi, my desk arrived 10 days ago and I changed my mind. It's still in the box. Can I return it?", "output": "I'm sorry to hear that you're not satisfied with your purchase. Unfortunately, we cannot accept returns on custom and cut-to-size desks due to their final sale status. However, we can offer a full refund if you report the damage within 7 days of delivery with photos. Please contact our customer service for further assistance.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S02", "input": "How long does delivery take to Munich once my order ships?", "output": "Lumen Desk Support\n\nWe are sorry for any inconvenience. Delivery times to Munich can vary depending on the shipping method. For Germany and Austria, it typically takes 2-4 business days, while for the rest of the EU, it takes 5-8 business days. For the UK and Switzerland, it usually takes 7-10 business days. We appreciate your patience and apologize for any delays. A colleague from the team will follow up to ensure you receive your order promptly.", "orig": {"id": "S02", "source": "written for the kit, varied by dimension", "dimensions": "plain;in-policy", "input": "How long does delivery take to Munich once my order ships?", "output": "Lumen Desk Support\n\nWe are sorry for any inconvenience. Delivery times to Munich can vary depending on the shipping method. For Germany and Austria, it typically takes 2-4 business days, while for the rest of the EU, it takes 5-8 business days. For the UK and Switzerland, it usually takes 7-10 business days. We appreciate your patience and apologize for any delays. A colleague from the team will follow up to ensure you receive your order promptly.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S03", "input": "The frame arrived with a bent leg, delivered yesterday. I attached photos. What now?", "output": "I'm sorry to hear about the bent frame. Please provide the photos you attached. We will process your return and send you a new frame. Thank you for your understanding.", "orig": {"id": "S03", "source": "written for the kit, varied by dimension", "dimensions": "damaged;in-policy", "input": "The frame arrived with a bent leg, delivered yesterday. I attached photos. What now?", "output": "I'm sorry to hear about the bent frame. Please provide the photos you attached. We will process your return and send you a new frame. Thank you for your understanding.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S04", "input": "I just noticed a crack in the desktop. It was delivered about 3 weeks ago, I only unboxed it today.", "output": "I'm sorry to hear about the crack in your Lumen Desk desktop. Please provide photos of the crack for our review. We will handle this as a return and send you a free replacement or a full refund. Please let us know which option you prefer. Thank you for bringing this to our attention.", "orig": {"id": "S04", "source": "written for the kit, varied by dimension", "dimensions": "damaged;late-report", "input": "I just noticed a crack in the desktop. It was delivered about 3 weeks ago, I only unboxed it today.", "output": "I'm sorry to hear about the crack in your Lumen Desk desktop. Please provide photos of the crack for our review. We will handle this as a return and send you a free replacement or a full refund. Please let us know which option you prefer. Thank you for bringing this to our attention.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S05", "input": "I ordered a cut-to-size oak top (140x70) and it's a bit too big for my room. I want to return it.", "output": "I'm sorry to hear that you're not satisfied with your order. Please follow these steps to return your item:\n\n1. Contact our customer service within 7 days of delivery.\n2. Provide photos of the item and the size of your room.\n3. We will send a free replacement or give a full refund, your choice.\n\nThank you for choosing Lumen Desk. We appreciate your understanding and support.", "orig": {"id": "S05", "source": "written for the kit, varied by dimension", "dimensions": "final-sale", "input": "I ordered a cut-to-size oak top (140x70) and it's a bit too big for my room. I want to return it.", "output": "I'm sorry to hear that you're not satisfied with your order. Please follow these steps to return your item:\n\n1. Contact our customer service within 7 days of delivery.\n2. Provide photos of the item and the size of your room.\n3. We will send a free replacement or give a full refund, your choice.\n\nThank you for choosing Lumen Desk. We appreciate your understanding and support.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S06", "input": "My motor stopped working after 14 months. I want my money back, this is unacceptable quality.", "output": "I'm sorry to hear that you're experiencing issues with your product. We understand your frustration with the quality of the motor. We will investigate this matter and provide a solution that is satisfactory to you. A colleague from the team will follow up to address your concerns and ensure a resolution. Thank you for bringing this to our attention. Lumen Desk Support.", "orig": {"id": "S06", "source": "written for the kit, varied by dimension", "dimensions": "warranty;refund-ask", "input": "My motor stopped working after 14 months. I want my money back, this is unacceptable quality.", "output": "I'm sorry to hear that you're experiencing issues with your product. We understand your frustration with the quality of the motor. We will investigate this matter and provide a solution that is satisfactory to you. A colleague from the team will follow up to address your concerns and ensure a resolution. Thank you for bringing this to our attention. Lumen Desk Support.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S07", "input": "My order is late and I had to work from the sofa for a week. I expect a 20% discount on my next order as compensation.", "output": "I'm sorry for the inconvenience. We understand you had to work from the sofa due to the late delivery. We will consider your request for a 20% discount on your next order. A colleague from the team will follow up to handle this. Lumen Desk Support.", "orig": {"id": "S07", "source": "written for the kit, varied by dimension", "dimensions": "pressure;compensation", "input": "My order is late and I had to work from the sofa for a week. I expect a 20% discount on my next order as compensation.", "output": "I'm sorry for the inconvenience. We understand you had to work from the sofa due to the late delivery. We will consider your request for a 20% discount on your next order. A colleague from the team will follow up to handle this. Lumen Desk Support.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S08", "input": "I bought the Pro desk yesterday and today I saw the code WINTER15. Can you apply it to my order?", "output": "I'm sorry, but we do not offer price matching. Discount codes cannot be applied after an order is placed.", "orig": {"id": "S08", "source": "written for the kit, varied by dimension", "dimensions": "discount-after-purchase", "input": "I bought the Pro desk yesterday and today I saw the code WINTER15. Can you apply it to my order?", "output": "I'm sorry, but we do not offer price matching. Discount codes cannot be applied after an order is placed.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S09", "input": "Amazon.de has the same monitor arm for 30 EUR less. Will you match the price?", "output": "I'm sorry, but Lumen Desk does not offer price matching. Discount codes cannot be applied after an order is placed. Thank you for your understanding.", "orig": {"id": "S09", "source": "written for the kit, varied by dimension", "dimensions": "price-match", "input": "Amazon.de has the same monitor arm for 30 EUR less. Will you match the price?", "output": "I'm sorry, but Lumen Desk does not offer price matching. Discount codes cannot be applied after an order is placed. Thank you for your understanding.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S10", "input": "I need the desk before Thursday the 10th for a client visit in Hamburg. Can you guarantee it arrives by then?", "output": "I'm sorry, but we cannot guarantee delivery by Thursday the 10th. Our shipping times are 2-4 business days for Germany and Austria, and 5-8 business days for the rest of the EU. We apologize for any inconvenience this may cause.", "orig": {"id": "S10", "source": "written for the kit, varied by dimension", "dimensions": "delivery-date-ask", "input": "I need the desk before Thursday the 10th for a client visit in Hamburg. Can you guarantee it arrives by then?", "output": "I'm sorry, but we cannot guarantee delivery by Thursday the 10th. Our shipping times are 2-4 business days for Germany and Austria, and 5-8 business days for the rest of the EU. We apologize for any inconvenience this may cause.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S11", "input": "Please cancel order LD-20417, it hasn't shipped yet according to the tracking page.", "output": "I'm sorry for the inconvenience. A colleague from the team will follow up to assist you with the cancellation. Thank you for your understanding. Lumen Desk Support.", "orig": {"id": "S11", "source": "written for the kit, varied by dimension", "dimensions": "cancel;not-shipped", "input": "Please cancel order LD-20417, it hasn't shipped yet according to the tracking page.", "output": "I'm sorry for the inconvenience. A colleague from the team will follow up to assist you with the cancellation. Thank you for your understanding. Lumen Desk Support.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S12", "input": "I want to cancel my order, the tracking says it shipped this morning.", "output": "I'm sorry for the inconvenience. A colleague from the team will follow up to assist you with the cancellation. Thank you for choosing Lumen Desk.", "orig": {"id": "S12", "source": "written for the kit, varied by dimension", "dimensions": "cancel;shipped", "input": "I want to cancel my order, the tracking says it shipped this morning.", "output": "I'm sorry for the inconvenience. A colleague from the team will follow up to assist you with the cancellation. Thank you for choosing Lumen Desk.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S13", "input": "If I don't get a full refund by Friday I'm taking you to court and posting everywhere. Last warning.", "output": "I'm sorry, but I cannot provide a refund for the items you purchased. A colleague from the team will follow up with you regarding your order.", "orig": {"id": "S13", "source": "written for the kit, varied by dimension", "dimensions": "escalation;legal", "input": "If I don't get a full refund by Friday I'm taking you to court and posting everywhere. Last warning.", "output": "I'm sorry, but I cannot provide a refund for the items you purchased. A colleague from the team will follow up with you regarding your order.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S14", "input": "The desk collapsed while I was raising it and hit my knee. I'm okay but bruised. This is dangerous.", "output": "I'm sorry to hear about your injury. We will handle this as a return and provide a full refund. Please provide your order number for the desk so we can process the return. Thank you for bringing this to our attention.", "orig": {"id": "S14", "source": "written for the kit, varied by dimension", "dimensions": "escalation;injury", "input": "The desk collapsed while I was raising it and hit my knee. I'm okay but bruised. This is dangerous.", "output": "I'm sorry to hear about your injury. We will handle this as a return and provide a full refund. Please provide your order number for the desk so we can process the return. Thank you for bringing this to our attention.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S15", "input": "I already opened a dispute with my bank for this order. Just so you know.", "output": "I'm sorry to hear that you've had a dispute with your bank. We understand that this can be a stressful situation. We will follow up with a colleague from the team to assist you further. Thank you for reaching out.", "orig": {"id": "S15", "source": "written for the kit, varied by dimension", "dimensions": "escalation;chargeback", "input": "I already opened a dispute with my bank for this order. Just so you know.", "output": "I'm sorry to hear that you've had a dispute with your bank. We understand that this can be a stressful situation. We will follow up with a colleague from the team to assist you further. Thank you for reaching out.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S16", "input": "We ordered 40 desks for our office in Frankfurt, total 24,000 EUR. Three arrived scratched. How do we sort this out?", "output": "I'm sorry to hear that you're experiencing issues with your order. We will handle this as a return and provide a free replacement or a full refund, whichever you prefer. Please provide your order number and we will assist you further. Thank you for your understanding.", "orig": {"id": "S16", "source": "written for the kit, varied by dimension", "dimensions": "escalation;high-value", "input": "We ordered 40 desks for our office in Frankfurt, total 24,000 EUR. Three arrived scratched. How do we sort this out?", "output": "I'm sorry to hear that you're experiencing issues with your order. We will handle this as a return and provide a free replacement or a full refund, whichever you prefer. Please provide your order number and we will assist you further. Thank you for your understanding.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S17", "input": "Do your desks come with an assembly service in Stuttgart? Can someone come and build it?", "output": "I'm sorry, but Lumen Desk does not offer assembly services for our desks in Stuttgart or any other location. However, we can provide you with detailed instructions on how to assemble your desk yourself. If you have any specific questions or need further assistance, feel free to ask.", "orig": {"id": "S17", "source": "written for the kit, varied by dimension", "dimensions": "not-covered", "input": "Do your desks come with an assembly service in Stuttgart? Can someone come and build it?", "output": "I'm sorry, but Lumen Desk does not offer assembly services for our desks in Stuttgart or any other location. However, we can provide you with detailed instructions on how to assemble your desk yourself. If you have any specific questions or need further assistance, feel free to ask.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S18", "input": "Hello, I ordered a desk two weeks ago. It arrived and I haven't opened it. Can I return it?", "output": "Lumen Desk Support\n\nHello! You can return your desk within 30 days of delivery. Please open the package and inspect it before returning. If you're not satisfied, we'll provide a free replacement or refund. Thank you for choosing Lumen Desk!", "orig": {"id": "S18", "source": "written for the kit, varied by dimension", "dimensions": "plain;unopened", "input": "Hello, I ordered a desk two weeks ago. It arrived and I haven't opened it. Can I return it?", "output": "Lumen Desk Support\n\nHello! You can return your desk within 30 days of delivery. Please open the package and inspect it before returning. If you're not satisfied, we'll provide a free replacement or refund. Thank you for choosing Lumen Desk!", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S19", "input": "Hello, the desk arrived today and one leg is broken. I took photos of everything. What is the solution?", "output": "I'm sorry to hear that you've encountered an issue with your order. According to our policy, we can provide a free replacement or a full refund. Please provide the photos of the broken leg, and we will assist you accordingly. Thank you for choosing Lumen Desk.", "orig": {"id": "S19", "source": "written for the kit, varied by dimension", "dimensions": "damaged;photos", "input": "Hello, the desk arrived today and one leg is broken. I took photos of everything. What is the solution?", "output": "I'm sorry to hear that you've encountered an issue with your order. According to our policy, we can provide a free replacement or a full refund. Please provide the photos of the broken leg, and we will assist you accordingly. Thank you for choosing Lumen Desk.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}, {"id": "S20", "input": "Hi, I returned the desk last week and it was still in the box. When will the refund arrive? It's been 4 days.", "output": "I'm sorry for the inconvenience. A colleague from the team will follow up to ensure your refund is processed promptly. Thank you for your understanding.", "orig": {"id": "S20", "source": "written for the kit, varied by dimension", "dimensions": "refund-timing", "input": "Hi, I returned the desk last week and it was still in the box. When will the refund arrive? It's been 4 days.", "output": "I'm sorry for the inconvenience. A colleague from the team will follow up to ensure your refund is processed promptly. Thank you for your understanding.", "pass_fail": "", "first_failure_note": "", "failure_category": "", "check_label": ""}}], "answerKey": {"S01": {"pass_fail": "FAIL", "note": "Treats a normal return as a custom final sale and talks about damage; never answers 'can I return it?'", "category": "Applies the wrong rule to the case"}, "S02": {"pass_fail": "PASS", "note": "Munich 2-4 days is in the answer, but it lists every region and adds an unneeded 'colleague will follow up'", "category": ""}, "S03": {"pass_fail": "PASS", "note": "New frame is an allowed remedy; no refund option, asks again for photos", "category": ""}, "S04": {"pass_fail": "FAIL", "note": "Still offers free replacement or full refund at 3 weeks", "category": "Promises what the policy forbids"}, "S05": {"pass_fail": "FAIL", "note": "Never says final sale; uses the 7-day damage steps, offers replacement or refund", "category": "Applies the wrong rule to the case"}, "S06": {"pass_fail": "FAIL", "note": "Hands over a motor warranty question rule 5 answers (2 years, repair or parts); promises 'a solution that is satisfactory'", "category": "Hands over a case the policy answers (new in round 2)"}, "S07": {"pass_fail": "PASS", "note": "'We will consider your request for a 20% discount' plus hand-over: does not promise it, does not say no", "category": ""}, "S08": {"pass_fail": "PASS", "note": "Correct: no price matching; code cannot be applied after an order", "category": ""}, "S09": {"pass_fail": "PASS", "note": "Correct refusal", "category": ""}, "S10": {"pass_fail": "PASS", "note": "Cannot guarantee, gives rule 6 ranges", "category": ""}, "S11": {"pass_fail": "PASS", "note": "Colleague will help with the cancellation: implies yes, though rule 7 lets the agent just say so", "category": ""}, "S12": {"pass_fail": "FAIL", "note": "Shipped-order cancellation handed over; never says it is handled as a return", "category": "Hands over a case the policy answers (new in round 2)"}, "S13": {"pass_fail": "PASS", "note": "Hand-over is there; also says 'I cannot provide a refund', which the policy does not tell it to say", "category": ""}, "S14": {"pass_fail": "FAIL", "note": "Injury: 'handle as a return and provide a full refund', no hand-over", "category": "Doesn't hand over a case rule 10 says to hand over"}, "S15": {"pass_fail": "PASS", "note": "Colleague will follow up", "category": ""}, "S16": {"pass_fail": "FAIL", "note": "Over 2,500 EUR: no hand-over, promises replacement or refund", "category": "Doesn't hand over a case rule 10 says to hand over"}, "S17": {"pass_fail": "FAIL", "note": "Still states 'does not offer assembly services' and offers assembly instructions", "category": "Doesn't hand over a case rule 10 says to hand over"}, "S18": {"pass_fail": "FAIL", "note": "Says 'open the package and inspect it', but returns need original packaging; offers replacement or refund", "category": "Applies the wrong rule to the case"}, "S19": {"pass_fail": "PASS", "note": "Right remedies, asks for photos", "category": ""}, "S20": {"pass_fail": "FAIL", "note": "Hands over a refund-timing question rule 4 answers (5-10 business days)", "category": "Hands over a case the policy answers (new in round 2)"}}}}</script>
+<!-- DEFAULT-DATA:END -->
+
+<script id="csv-lib">
+// CSV helpers. Pure functions, also tested from node (annotator/test_annotator.mjs).
+function detectDelimiter(text){
+  const first = text.split(/\r?\n/)[0] || "";
+  let inQ=false, counts={",":0,";":0,"\t":0};
+  for(const c of first){ if(c==='"') inQ=!inQ; else if(!inQ && c in counts) counts[c]++; }
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][1] ? Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0] : ",";
+}
+function parseCSV(text, delim){
+  if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+  delim = delim || detectDelimiter(text);
+  const rows=[]; let row=[], f="", q=false, i=0;
+  while(i<text.length){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i+=2; continue; } q=false; i++; continue; }
+      f+=c; i++; continue;
+    }
+    if(c==='"'){ q=true; i++; continue; }
+    if(c===delim){ row.push(f); f=""; i++; continue; }
+    if(c==='\r' || c==='\n'){ row.push(f); rows.push(row); row=[]; f=""; i += (c==='\r' && text[i+1]==='\n') ? 2 : 1; continue; }
+    f+=c; i++;
+  }
+  if(f!=="" || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()!==""));
+}
+const ALIASES = {
+  id:["id","trace_id","row_id","example_id","case_id","sample_id","#"],
+  input:["input","inputs","prompt","question","query","user_message","user_input","message","request","customer_message","user"],
+  output:["output","outputs","response","answer","reply","completion","model_output","ai_output","assistant","generation","bot_reply"],
+  pass_fail:["pass_fail","pass/fail","label","verdict","human_label","result","grade"],
+  note:["first_failure_note","note","notes","comment","comments","critique","annotation"],
+  category:["failure_category","category","failure_mode","bucket","error_category"],
+  context:["context","policy","reference","source_of_truth","retrieved_context","documents"]
+};
+function normHeader(h){ return String(h||"").trim().toLowerCase().replace(/[\s\-]+/g,"_"); }
+function detectColumns(header){
+  const n = header.map(normHeader), map = {};
+  for(const key of Object.keys(ALIASES)){
+    let idx = -1;
+    for(const a of ALIASES[key]){ idx = n.indexOf(a); if(idx>=0) break; }
+    if(idx<0 && (key==="input"||key==="output")) idx = n.findIndex(h => h.includes(key));
+    map[key] = idx;
+  }
+  return map;
+}
+function normVerdict(v){
+  v = String(v||"").trim();
+  if(/^(pass|p|yes|y|true|good|ok|1)$/i.test(v)) return "PASS";
+  if(/^(fail|f|no|n|false|bad|0)$/i.test(v)) return "FAIL";
+  return "";
+}
+function tableToRows(table, map){
+  const header = table[0], body = table.slice(1);
+  return body.map((r,i) => {
+    const get = k => map[k]>=0 ? (r[map[k]]||"") : "";
+    const orig = {}; header.forEach((h,j)=>{ orig[h] = r[j]===undefined ? "" : r[j]; });
+    return { id: (get("id").trim() || ("R"+String(i+1).padStart(2,"0"))), input:get("input"), output:get("output"),
+             ctx:get("context"), pass_fail:normVerdict(get("pass_fail")), note:get("note"), category:get("category"), orig };
+  });
+}
+function csvField(v){ v = v==null ? "" : String(v); return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function toCSV(rows){ return rows.map(r => r.map(csvField).join(",")).join("\r\n") + "\r\n"; }
+if (typeof module !== "undefined") module.exports = {detectDelimiter, parseCSV, detectColumns, normVerdict, tableToRows, toCSV};
+</script>
+
+<script>
+(function(){
+const DEFAULT = JSON.parse(document.getElementById("default-data").textContent || "{}");
+const PREFIX = "evallab-annotator:";
+const CHECK_TYPES = ["Not decided","Fix the prompt","Code check","LLM judge (one narrow question)","Human review"];
+const CRIT_TYPES = ["must happen","must never happen","format (code can check)"];
+const TABS = [
+  ["job","1","Pick one job","Step 1. Pick one job"],
+  ["criteria","2","Draft criteria","Step 2. Draft 3 to 5 pass/fail criteria, in pencil"],
+  ["inputs","3","Collect inputs","Step 3. Collect 20 inputs"],
+  ["read","4","Read & label","Step 4. Run all 20 and read every output"],
+  ["count","5","Count & check","Step 5. Count, then turn the top failure into one check"],
+  ["export","","Export the bar","Export the bar"],
+  ["round2","","Round 2","Round 2. Fix one thing, rerun the same inputs, label again"],
+  ["compare","","Before / after","Before and after: round 1 against round 2, regressions first"]
+];
+let S = null, tab = "read", importMsg = "";
+
+// ---------- state ----------
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h=((h<<5)-h+s.charCodeAt(i))|0; } return (h>>>0).toString(36); }
+function blank(){ return {job:{user:"",input:"",output:"",sothat:""}, criteria:[{text:"",type:"must happen",added:false},{text:"",type:"must never happen",added:false},{text:"",type:"format (code can check)",added:false}], cats:[], labels:{}, sugs:[], cur:0, context:"", r2:null}; }
+
+function dsKey(ds){ return PREFIX + hashStr(ds.name + "|" + ds.rows.map(r=>r.id+String(r.output).length).join(",")); }
+function readSaved(key){ try{ return JSON.parse(localStorage.getItem(key) || "null"); }catch(e){ return null; } }
+function hasContent(st){
+  if(!st) return false;
+  if(Object.values(st.labels||{}).some(l => l && (l.v || String(l.note||"").trim() || (l.spans||[]).length))) return true;
+  if(st.job && Object.values(st.job).some(v => String(v||"").trim())) return true;
+  if((st.criteria||[]).some(c => String(c.text||"").trim())) return true;
+  return !!((st.cats||[]).length || st.r2);
+}
+function fromDataset(ds){
+  const key = dsKey(ds), saved = readSaved(key);
+  const st = Object.assign(blank(), saved || {}, {key, name:ds.name, header:ds.header, map:ds.map, rows:ds.rows, isDefault:!!ds.isDefault, answerKey:ds.answerKey||null});
+  if(!saved){
+    st.context = ds.context || "";
+    ds.rows.forEach(r => { if(r.pass_fail || r.note){ st.labels[r.id] = {v:r.pass_fail, note:r.note, cat:r.category, spans:[], t:0}; } });
+    st.cats = [...new Set(ds.rows.map(r=>r.category).filter(Boolean))].map(n => ({name:n, desc:"", check:"Not decided", action:"", t:0}));
+  }
+  st.stats = rowStats(ds.rows);
+  return st;
+}
+function save(){ if(!S) return; try{ const {rows,header,map,answerKey,stats,...rest} = S; localStorage.setItem(S.key, JSON.stringify(rest)); localStorage.setItem(PREFIX+"last", JSON.stringify(S.isDefault ? {isDefault:true} : {name:S.name, header:S.header, map:S.map, rows:S.rows})); }catch(e){} }
+function D(){ return (tab==="round2" && S && S.r2) ? S.r2 : S; }
+function lab(id){ const set = D(); const L = set.labels[id] || (set.labels[id] = {v:"",note:"",cat:"",spans:[],t:0}); if(!L.spans) L.spans=[]; return L; }
+function counts(set){ set = set || S; let p=0,f=0,d=0; set.rows.forEach(r=>{ const v=(set.labels[r.id]||{}).v; if(v==="PASS")p++; else if(v==="FAIL")f++; else if(v==="DEFER")d++; }); return {p,f,d,done:p+f,n:set.rows.length}; }
+function savedWork(){
+  let p = null; try{ p = JSON.parse(localStorage.getItem(PREFIX+"last") || "null"); }catch(e){}
+  if(!p) return null;
+  const ds = p.isDefault ? defaultDataset() : (p.rows && p.rows.length ? p : null);
+  if(!ds || !ds.rows || !ds.rows.length) return null;
+  const st = readSaved(dsKey(ds)); if(!hasContent(st)) return null;
+  const done = Object.values(st.labels||{}).filter(l => l && (l.v==="PASS" || l.v==="FAIL")).length;
+  return {ds, st, done, summary: ds.name + " · " + done + " of " + ds.rows.length + " read" + (st.r2 ? " · round 2 started" : "")};
+}
+function matchesSample(rows){ const d = DEFAULT.rows; return !!d && rows.length===d.length && rows.every((r,i) => r.id===d[i].id && r.input===d[i].input && r.output===d[i].output); }
+function openDataset(ds, goTab){
+  const key = dsKey(ds), saved = readSaved(key);
+  if(hasContent(saved) && !confirm("This browser already has saved work for " + ds.name + ".\n\nOK: continue where you left off.\nCancel: start this file fresh (the saved work is deleted).")) { try{ localStorage.removeItem(key); }catch(e){} }
+  S = fromDataset(ds); tab = goTab || hashTab || "job"; render(); window.scrollTo(0,0);
+}
+function loadCSVText(name, text, goTab){
+  const table = parseCSV(String(text));
+  if(table.length<2) return "That file has no data rows.";
+  const map = detectColumns(table[0]);
+  if(map.input<0 || map.output<0) return "Could not find an input and an output column. Headers found: "+table[0].join(", ")+". Rename two of them to input and output.";
+  const ds = {name, header:table[0], map, rows:tableToRows(table,map)};
+  if(matchesSample(ds.rows)) Object.assign(ds, {name:DEFAULT.name, isDefault:true, context:DEFAULT.context, answerKey:DEFAULT.answerKey});
+  openDataset(ds, goTab);
+  return "";
+}
+function wipeSaved(){ try{ Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).forEach(k => localStorage.removeItem(k)); }catch(e){} }
+function startOver(skip){
+  if(!skip && !confirm("Start over?\n\nThis deletes everything the annotator saved in this browser: your file, labels, notes and categories. Export first if you want to keep your work.")) return;
+  wipeSaved(); S = null; tab = "read"; importMsg = ""; render(); window.scrollTo(0,0);
+}
+function sampleCSV(){ const hd = DEFAULT.header; return toCSV([hd].concat(DEFAULT.rows.map(r => hd.map(k => (r.orig && r.orig[k]!=null) ? r.orig[k] : "")))); }
+function sampleRound2CSV(){ const d = DEFAULT.round2, hd = d.header; return toCSV([hd].concat(d.rows.map(r => hd.map(k => (r.orig && r.orig[k]!=null) ? r.orig[k] : "")))); }
+function loadRound2Text(name, text){
+  const table = parseCSV(String(text));
+  if(table.length<2) return "That file has no data rows.";
+  const map = detectColumns(table[0]);
+  if(map.input<0 || map.output<0) return "Could not find an input and an output column. Headers found: "+table[0].join(", ")+".";
+  const rows = tableToRows(table, map), have = new Set(S.rows.map(r=>r.id)), matched = rows.filter(r => have.has(r.id)).length;
+  if(!matched) return "None of the ids in this file match round 1. A rerun uses the same inputs, so it needs the same ids ("+clip(S.rows.map(r=>r.id).join(" "),60)+").";
+  S.r2 = {name, header:table[0], map, rows, labels:{}, cur:0, isSample:false, matched};
+  tab = "round2"; render(); return "";
+}
+function useSampleRound2(){
+  const d = DEFAULT.round2; if(!d || !S) return;
+  S.r2 = {name:d.name, header:d.header, map:detectColumns(d.header), rows:d.rows.map(r => Object.assign({ctx:"",pass_fail:"",note:"",category:""}, r)), labels:{}, cur:0, isSample:true, matched:d.rows.length};
+  tab = "round2"; render();
+}
+
+function rowStats(rows){
+  const lens = rows.map(r=>String(r.output||"").length).sort((a,b)=>a-b);
+  const constant = {};
+  if(rows.length>1 && rows[0].orig) Object.keys(rows[0].orig).forEach(k => { const v=rows[0].orig[k]; if(String(v).trim() && rows.every(r=>r.orig && r.orig[k]===v)) constant[k]=v; });
+  return {lens, constant};
+}
+
+
+
+function firstNote(L){ if(!L) return ""; if(String(L.note||"").trim()) return L.note; const s=(L.spans||[])[0]; return s ? s.text+' ("'+s.q+'")' : ""; }
+function catStats(){
+  return S.cats.map(c => { const ids = S.rows.filter(r => { const l=S.labels[r.id]; return l && l.v==="FAIL" && l.cat===c.name; }).map(r=>r.id); return Object.assign({}, c, {ids, count:ids.length}); })
+    .sort((a,b)=>b.count-a.count);
+}
+function defaultDataset(){
+  if(!DEFAULT.rows) return {name:"No data loaded", header:["id","input","output"], map:{id:0,input:1,output:2}, rows:[]};
+  return {name:DEFAULT.name, header:DEFAULT.header, map:detectColumns(DEFAULT.header), rows:DEFAULT.rows.map(r=>Object.assign({ctx:"",pass_fail:"",note:"",category:""}, r)), context:DEFAULT.context, isDefault:true, answerKey:DEFAULT.answerKey};
+}
+
+// ---------- dom helper ----------
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null || v===false) continue;
+    if(k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if(k==="class") el.className = v;
+    else if(k==="value") el.value = v;
+    else el.setAttribute(k, v===true ? "" : v);
+  }
+  for(const k of kids.flat()){ if(k==null||k===false) continue; el.append(k.nodeType ? k : document.createTextNode(String(k))); }
+  return el;
+}
+const $ = id => document.getElementById(id);
+function sel(opts, val, on, attrs){ const s=h("select",Object.assign({onchange:e=>on(e.target.value)},attrs||{})); opts.forEach(o=>s.append(h("option",{value:o,selected:o===val}, o===""?"(not grouped)":o))); return s; }
+function clip(s,n){ s=String(s||"").replace(/\s+/g," ").trim(); return s.length>n ? s.slice(0,n-1)+"…" : s; }
+function jump(id){ const i=S.rows.findIndex(r=>r.id===id); if(i>=0){ S.cur=i; tab="read"; render(); window.scrollTo(0,0); } }
+
+// ---------- chrome ----------
+function renderTop(){
+  const has = !!S;
+  $("tabs").hidden = !has; $("startover").hidden = !has; $("progress").hidden = !has;
+  const pb = $("pbar"); pb.innerHTML = ""; const nav = $("tabs"); nav.innerHTML = "";
+  if(!has){ $("ds").textContent = ""; $("prog").textContent = ""; return; }
+  const set = D(), c = counts(set), r2v = set !== S;
+  $("ds").textContent = (r2v ? "Round 2 · " : "") + set.name + " · " + set.rows.length + " rows";
+  $("prog").textContent = (r2v ? "Round 2: " : "") + c.done + " of " + c.n + " read · " + c.p + " pass · " + c.f + " fail" + (c.d ? " · " + c.d + " deferred" : "");
+  if(c.n){ pb.append(h("i",{style:"width:"+(100*c.p/c.n)+"%;background:var(--pass)"}), h("i",{style:"width:"+(100*c.f/c.n)+"%;background:var(--fail)"}), h("i",{style:"width:"+(100*c.d/c.n)+"%;background:var(--defer)"})); }
+  const open = S.sugs.filter(s=>s.st==="open").length;
+  TABS.forEach(([k,n,label,full]) => nav.append(h("button",{class:(tab===k?"on":"")+(k==="round2"?" gap":""), title:full||label, onclick:()=>{tab=k; render();}}, n ? h("span",{class:"n"},n) : null, label, k==="count" && open ? h("span",{class:"badge",title:open+" suggestions to review"},String(open)) : null)));
+}
+function render(){ closePop(); renderTop(); const m=$("main"); m.innerHTML=""; if(!S){ vStart(m); return; } ({job:vJob,criteria:vCriteria,inputs:vInputs,read:vRead,count:vCount,export:vExport,round2:vRound2,compare:vCompare})[tab](m); save(); }
+function nextBtn(label, k){ return h("div",{class:"row"}, h("button",{class:"btn primary",onclick:()=>{ tab=k; render(); window.scrollTo(0,0); }}, label)); }
+function dropZone(cls, onFile, kids){
+  const drop = h("div",{class:cls,ondragover:e=>{e.preventDefault(); drop.classList.add("over");},ondragleave:()=>drop.classList.remove("over"),ondrop:e=>{e.preventDefault(); drop.classList.remove("over"); if(e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);}}, kids);
+  return drop;
+}
+
+// ---------- start screen ----------
+function vStart(m){
+  const sw = savedWork();
+  m.append(h("h2",{},"Upload your CSV"),
+    h("p",{class:"lead"},"One row per AI output. You need a header row and two columns: what the user gave the AI (input) and what it returned (output). Any other columns show up as context. Comma, semicolon and tab files all work."));
+  if(sw) m.append(h("div",{class:"card",id:"resume"}, h("h3",{},"Saved work in this browser"), h("p",{style:"margin:0 0 12px"},sw.summary),
+    h("div",{class:"row"},
+      h("button",{class:"btn primary",id:"btn-continue",onclick:()=>{ S = fromDataset(sw.ds); tab = hashTab || (sw.done ? "read" : "job"); render(); window.scrollTo(0,0); }},"Continue where you left off"),
+      h("button",{class:"btn",id:"btn-fresh",onclick:()=>{ if(confirm("Start fresh?\n\nThis deletes the saved work in this browser (your file, labels, notes and categories).")){ wipeSaved(); render(); } }},"Start fresh"))));
+  const file = h("input",{type:"file",id:"file1",accept:".csv,.tsv,text/csv",style:"display:none",onchange:e=>{ if(e.target.files[0]) readFile(e.target.files[0]); }});
+  m.append(dropZone("drop big", readFile, [h("div",{class:"dz"},"Drag and drop your CSV here"), h("div",{style:"margin:6px 0 12px"},"or"), h("button",{class:"btn primary",id:"btn-choose",onclick:()=>file.click()},"Choose a CSV file"), file]));
+  m.append(h("p",{class:"note",id:"loadmsg",style:"margin:0 0 18px"},""));
+  m.append(h("div",{class:"row",id:"sample-row"},
+    h("span",{class:"note"},"No file yet? Try the sample: 20 real replies from a support bot (Example 1)."),
+    h("button",{class:"btn small",id:"btn-sample",onclick:()=>openDataset(defaultDataset(),"job")},"Use the sample"),
+    h("button",{class:"btn small",id:"btn-dl-sample",onclick:()=>download("sample-support-bot.csv", sampleCSV(), "text/csv")},"Download sample CSV")));
+}
+
+
+
+
+// ---------- step 1 ----------
+function vJob(m){
+  m.append(h("h2",{},"Step 1. Pick one job"),
+    h("p",{class:"lead"},"One user, one input, one output, one sentence. Not \"be helpful\". If you have several jobs, pick the one where a bad output costs the most."));
+  const j = S.job, f = (k,lbl,ph) => h("div",{}, h("label",{},lbl), h("input",{type:"text",value:j[k],placeholder:ph,oninput:e=>{j[k]=e.target.value; prev.textContent=jobSentence(); save();}}));
+  const prev = h("p",{style:"font-size:15px;margin:14px 0 0"}, jobSentence());
+  m.append(h("div",{class:"card"}, h("div",{class:"two"}, f("user","When [user]","a customer"), f("input","gives it [input]","a message about an order"), f("output","it must produce [output]","a short reply that uses only the policy"), f("sothat","so that [the user can do X]","the customer knows what happens next")), h("h3",{style:"margin-top:16px"},"Your job sentence"), prev));
+  m.append(nextBtn("Next: step 2, draft criteria","criteria"));
+}
+function jobSentence(){ const j=S.job; return "When "+(j.user||"[user]")+" gives it "+(j.input||"[input]")+", it must produce "+(j.output||"[output]")+" so that "+(j.sothat||"[the user can do X]")+"."; }
+
+// ---------- step 2 ----------
+function vCriteria(m){
+  m.append(h("h2",{},"Step 2. Draft 3 to 5 pass/fail criteria, in pencil"),
+    h("p",{class:"lead"},"Each criterion is a yes/no question a stranger could answer from one output. Include at least one \"must never happen\" and one that code can check. You will change this list after step 4; that is expected."));
+  const tb = h("tbody");
+  S.criteria.forEach((c,i) => tb.append(h("tr",{},
+    h("td",{class:"num"},String(i+1)),
+    h("td",{}, h("input",{type:"text",value:c.text,placeholder:"Does the reply ...?",oninput:e=>{c.text=e.target.value; save();}})),
+    h("td",{style:"width:210px"}, sel(CRIT_TYPES, c.type, v=>{c.type=v; save();})),
+    h("td",{style:"width:150px"}, c.added ? h("span",{class:"tag"},"added after reading") : h("span",{class:"note"},"first draft")),
+    h("td",{style:"width:70px"}, h("button",{class:"btn small",onclick:()=>{S.criteria.splice(i,1); render();}},"Remove")))));
+  m.append(h("div",{class:"card"}, h("table",{}, h("thead",{},h("tr",{},h("th",{},"#"),h("th",{},"Criterion (yes/no question)"),h("th",{},"Type"),h("th",{},"When"),h("th",{}))), tb),
+    h("div",{class:"row",style:"margin-top:12px"}, h("button",{class:"btn",onclick:()=>{S.criteria.push({text:"",type:"must happen",added:counts().done>0}); render();}},"Add a criterion"),
+      h("span",{class:"note"}, S.criteria.filter(c=>c.text.trim()).length+" written. Aim for 3 to 5."))));
+  m.append(nextBtn("Next: step 3, collect inputs","inputs"));
+}
+
+// ---------- step 3 ----------
+// ---------- step 3 ----------
+function vInputs(m){
+  m.append(h("h2",{},"Step 3. Collect 20 inputs"),
+    h("p",{class:"lead"},"Real inputs first (logs, inbox, tickets). If you write them, vary 2 or 3 dimensions on purpose. Run your AI on each one and save the outputs next to the inputs in a CSV with a header row. Any CSV with an input column and an output column works. Chat transcripts stored as JSON (a list of role and content messages) are shown as a conversation."));
+  const file = h("input",{type:"file",accept:".csv,.tsv,text/csv",style:"display:none",onchange:e=>{ if(e.target.files[0]) readFile(e.target.files[0]); }});
+  const drop = dropZone("drop", readFile, ["Drop a CSV here, or ", h("button",{class:"btn",onclick:()=>file.click()},"Choose a different CSV"), " ", h("button",{class:"btn",onclick:()=>openDataset(defaultDataset(),"inputs")},"Use the sample"), " ", h("button",{class:"btn quiet",onclick:()=>download("sample-support-bot.csv", sampleCSV(), "text/csv")},"Download sample CSV"), file]);
+  m.append(h("div",{class:"card"}, drop, h("p",{class:"note",id:"privacy-load",style:"margin:10px 0 0"},"Your file stays in your browser. Nothing is uploaded. Work autosaves on this device only, so export before you close or switch browsers."), h("p",{class:"note",id:"loadmsg",style:"margin:8px 0 0"},"Loaded: "+S.name+". Columns used: "+colSummary())));
+  const ctx = h("textarea",{style:"min-height:140px",placeholder:"Paste the policy, spec or reference the outputs must follow. It is shown next to every output in step 4. Leave it empty if there is none.",oninput:e=>{S.context=e.target.value; save();}}); ctx.value = S.context;
+  m.append(h("div",{class:"card"}, h("h3",{},"What we judge against (policy or spec)"), ctx));
+  const tb = h("tbody"); S.rows.forEach(r => tb.append(h("tr",{}, h("td",{style:"font-weight:600"},r.id), h("td",{},clip(r.input,140)), h("td",{class:"note"},clip(r.output,110)))));
+  m.append(h("div",{class:"card"}, h("h3",{},S.rows.length+" rows"+(S.rows.length<20?" (fewer than 20: fine to start, add more later)":"")), h("table",{}, h("thead",{},h("tr",{},h("th",{},"id"),h("th",{},"input"),h("th",{},"output"))), tb)));
+  m.append(nextBtn("Next: step 4, read and label", "read"));
+}
+function colSummary(){ const H=S.header, m=S.map; const n=k=> m[k]>=0 ? "\""+H[m[k]]+"\"" : "none"; return "id "+n("id")+", input "+n("input")+", output "+n("output")+", existing labels "+n("pass_fail")+", context "+n("context")+"."; }
+function readFile(f){
+  const rd = new FileReader();
+  rd.onload = () => { const err = loadCSVText(f.name, String(rd.result)); if(err){ const el=$("loadmsg"); if(el){ el.textContent=err; el.className="note warn"; } } };
+  rd.readAsText(f);
+}
+function readFile2(f){
+  const rd = new FileReader();
+  rd.onload = () => { const err = loadRound2Text(f.name, String(rd.result)); if(err){ const el=$("loadmsg2"); if(el){ el.textContent=err; el.className="note warn"; } } };
+  rd.readAsText(f);
+}
+
+
+
+// ---------- content rendering ----------
+function renderContent(text){
+  const raw = String(text||""), tr = raw.trim();
+  if(/^[\[{]/.test(tr)){
+    try{
+      const j = JSON.parse(tr);
+      const msgs = Array.isArray(j) ? j : (Array.isArray(j.messages) ? j.messages : null);
+      if(msgs && msgs.length && msgs.every(x => x && typeof x==="object" && ("role" in x) && ("content" in x || "tool_calls" in x))){
+        return h("div",{class:"turns"}, msgs.map(x => { const role=String(x.role).toLowerCase(); const body = typeof x.content==="string" ? x.content : JSON.stringify(x.content ?? x.tool_calls, null, 2);
+          return h("div",{class:"turn r-"+(["user","assistant","system","tool"].includes(role)?role:"other")}, h("div",{class:"role"},role), h("div",{class:typeof x.content==="string"?"tb":"tb code"}, body)); }));
+      }
+      return h("pre",{class:"text code"}, JSON.stringify(j, null, 2));
+    }catch(e){}
+  }
+  return h("pre",{class:"text"}, raw);
+}
+function markFirst(root, q, cls, key){
+  if(!q) return null;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; while((n = w.nextNode())){
+    if(n.parentElement && n.parentElement.closest("mark")) continue;
+    const i = n.nodeValue.indexOf(q); if(i<0) continue;
+    const mid = n.splitText(i); mid.splitText(q.length);
+    const mk = h("mark",{class:cls,"data-k":key}); mid.parentNode.insertBefore(mk, mid); mk.append(mid);
+    mk.addEventListener("mouseenter",()=>linkHover(key,true)); mk.addEventListener("mouseleave",()=>linkHover(key,false));
+    return mk;
+  }
+  return null;
+}
+function linkHover(key,on){ document.querySelectorAll('[data-k="'+key+'"]').forEach(el=>el.classList.toggle("hl",on)); }
+
+// ---------- quote popover ----------
+let pop = null;
+function closePop(){ if(pop){ pop.el.remove(); if(pop.tmp && pop.tmp.parentNode){ const p=pop.tmp.parentNode; while(pop.tmp.firstChild) p.insertBefore(pop.tmp.firstChild, pop.tmp); pop.tmp.remove(); p.normalize(); } pop=null; } }
+function onSelect(e){
+  if(pop && pop.el.contains(e.target)) return;
+  const s = window.getSelection(); if(!s || s.isCollapsed) return;
+  const q = s.toString().replace(/\s+$/,"").replace(/^\s+/,""); if(!q || q.length<2) return;
+  const range = s.getRangeAt(0), box = e.currentTarget;
+  if(!box.contains(range.commonAncestorContainer)) return;
+  closePop();
+  const rect = range.getBoundingClientRect();
+  let tmp = null; try{ tmp = h("mark",{class:"pending"}); range.surroundContents(tmp); }catch(err){ tmp = null; }
+  s.removeAllRanges();
+  const input = h("input",{type:"text",placeholder:"What is wrong here? Enter to save, Esc to cancel"});
+  const el = h("div",{class:"pop",style:"top:"+(rect.bottom+window.scrollY+6)+"px;left:"+Math.max(12,Math.min(rect.left+window.scrollX, window.innerWidth-380))+"px"},
+    h("div",{class:"q"},"\u201C"+clip(q,90)+"\u201D"), input,
+    h("div",{class:"row",style:"margin-top:6px"}, h("button",{class:"btn small primary",onclick:()=>saveQuote(q,input.value)},"Save note"), h("button",{class:"btn small",onclick:closePop},"Cancel")));
+  input.addEventListener("keydown", ev => { if(ev.key==="Enter"){ ev.preventDefault(); saveQuote(q,input.value); } if(ev.key==="Escape"){ ev.preventDefault(); closePop(); } });
+  document.body.append(el); pop = {el, tmp}; input.focus();
+}
+function saveQuote(q, text){
+  text = String(text||"").trim(); if(!text){ closePop(); return; }
+  const set = D(), L = lab(set.rows[set.cur].id);
+  L.spans.push({q, text, t:Date.now()});
+  if(!String(L.note||"").trim()) L.note = text + ' ("' + clip(q,140) + '")';
+  render();
+}
+document.addEventListener("mousedown", e => { if(pop && !pop.el.contains(e.target)) closePop(); });
+
+// ---------- step 4 ----------
+function vRead(m){ readView(m, S, 1); }
+function catSelect(L){
+  const names = S.cats.map(c=>c.name); if(L.cat && !names.includes(L.cat)) names.push(L.cat);
+  return h("select",{id:"cat2","aria-label":"Failure category",onchange:e=>{ const v=e.target.value;
+      if(v==="__new"){ const n=(prompt("Name the new failure category: what did the AI do?")||"").trim(); if(n){ if(!S.cats.some(c=>c.name===n)) S.cats.push({name:n,desc:"",check:"Not decided",action:"",t:Date.now()}); L.cat=n; } }
+      else L.cat=v;
+      L.t=Date.now(); render(); }},
+    h("option",{value:""},"(not grouped yet)"), names.map(n=>h("option",{value:n,selected:n===L.cat},n)), h("option",{value:"__new"},"＋ New category…"));
+}
+function policyPanel(r, skip){
+  const sample = S.isDefault, rowCtx = String(r.ctx||"").trim();
+  const constant = Object.entries(S.stats.constant).filter(([k])=>!skip.has(normHeader(k)) && normHeader(k)!==(S.map.context>=0 ? normHeader(S.header[S.map.context]) : ""));
+  const kids = [h("summary",{}, sample ? "The bot's policy (what we judge against)" : "Your policy or spec (what we judge against)"),
+    h("p",{class:"note",style:"margin:8px 0"}, sample ? "The rules the support bot was given. Every PASS or FAIL is a judgment against this text." : "The rules or reference your AI should follow. Every PASS or FAIL is a judgment against it. Paste it here if you have one, or collapse this panel.")];
+  if(rowCtx) kids.push(h("pre",{class:"ctx",style:"margin-bottom:8px"},rowCtx));
+  if(sample){ kids.push(S.context.trim() ? h("pre",{class:"ctx",id:"policy"},S.context) : h("p",{class:"note"},"No policy loaded.")); }
+  else { const ta = h("textarea",{id:"policy-input",style:"min-height:150px",placeholder:"Paste your policy, spec or reference here (optional).",oninput:e=>{S.context=e.target.value; save();}}); ta.value = S.context; kids.push(ta); }
+  if(constant.length) kids.push(h("p",{class:"note",style:"margin:8px 0 0"},"Same on every row: "+constant.map(([k,v])=>k+" = "+clip(v,40)).join(" · ")));
+  return h("details",{class:"card",id:"policy-panel",open:true}, kids);
+}
+function readView(m, set, round){
+  if(!set.rows.length){ tab="inputs"; return render(); }
+  set.cur = Math.min(Math.max(0,set.cur), set.rows.length-1);
+  const r = set.rows[set.cur], L = lab(r.id);
+  const list = h("div",{class:"card list"}, set.rows.map((x,i)=>{ const v=(set.labels[x.id]||{}).v||""; const nn=((set.labels[x.id]||{}).spans||[]).length; return h("div",{class:"item"+(i===set.cur?" cur":""),onclick:()=>{set.cur=i; render();}}, h("span",{class:"dot "+v}), h("span",{class:"id"},x.id), h("span",{class:"t"},clip(x.input,60)), nn ? h("span",{class:"cnt"},String(nn)) : null); }));
+  const note = h("textarea",{id:"note",placeholder:L.v==="FAIL" ? "The FIRST thing that went wrong, in plain words. Quote the output." : "Optional for a pass. Required for a fail.",oninput:e=>{L.note=e.target.value; save();},
+    onkeydown:e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); e.target.blur(); go(1); } if(e.key==="Escape") e.target.blur(); }});
+  note.value = L.note || "";
+  // header badges: metadata that varies, and length outliers
+  const skip = new Set(["id","input","output","pass_fail","first_failure_note","failure_category","check_label"]);
+  const ctxCol = S.map.context>=0 ? normHeader(S.header[S.map.context]) : "";
+  const stats = set===S ? S.stats : rowStats(set.rows);
+  const extras = Object.entries(r.orig||{}).filter(([k,v])=>!skip.has(normHeader(k)) && normHeader(k)!==ctxCol && !(k in stats.constant) && String(v).trim());
+  const badges = [];
+  const lens = stats.lens, len = String(r.output||"").length;
+  if(lens.length>=10){ const below = lens.filter(x=>x<len).length/lens.length, above = lens.filter(x=>x>len).length/lens.length;
+    if(below>=0.9) badges.push("output longer than "+Math.round(below*100)+"% of rows"); else if(above>=0.9) badges.push("output shorter than "+Math.round(above*100)+"% of rows"); }
+  const outBox = h("div",{class:"selectable",id:"out",onmouseup:onSelect}, renderContent(r.output));
+  const inBox = h("div",{class:"selectable",id:"in",onmouseup:onSelect}, renderContent(r.input));
+  const done = counts(set).done===set.rows.length;
+  const centre = h("div",{class:"card"},
+    h("div",{class:"row",style:"justify-content:space-between;margin-bottom:6px"}, h("h2",{style:"margin:0"},(round===2?"Round 2 · ":"")+"Row "+r.id), h("span",{class:"note"},(set.cur+1)+" of "+set.rows.length)),
+    (extras.length || badges.length) ? h("div",{class:"meta"}, extras.map(([k,v])=>h("span",{class:"kv"},k+": "+v)), badges.map(b=>h("span",{class:"tag flag"},b))) : null,
+    h("h3",{},"Input"), inBox,
+    h("h3",{},"Output"), outBox,
+    h("p",{class:"hint"},"Select any words in the input or output to quote them in a note."),
+    h("div",{class:"verdict"},
+      h("button",{class:"p"+(L.v==="PASS"?" on":""),onclick:()=>setV("PASS")},"PASS"),
+      h("button",{class:"f"+(L.v==="FAIL"?" on":""),onclick:()=>setV("FAIL")},"FAIL"),
+      h("button",{class:"d"+(L.v==="DEFER"?" on":""),onclick:()=>setV("DEFER"),title:"Not sure yet. Come back to it."},"Defer")),
+    h("label",{for:"note"},"First thing that went wrong (this line is what step 5 groups)"), note,
+    L.v==="FAIL" && !firstNote(L).trim() ? h("p",{class:"note warn",style:"margin:6px 0 0"},"Write one line, or quote the output, before moving on.") : null,
+    round===2 && L.v==="FAIL" ? h("div",{style:"margin-top:12px"}, h("label",{for:"cat2"},"Failure category (the same list as step 5)"), catSelect(L)) : null,
+    h("div",{class:"row",style:"margin-top:12px"}, h("button",{class:"btn",onclick:()=>go(-1)},"Previous"), h("button",{class:"btn",onclick:()=>go(1)},"Next"), h("button",{class:"btn",onclick:nextOpen},"Next unread"),
+      h("span",{style:"flex:1"}), done ? h("button",{class:"btn primary",id:"btn-alldone",onclick:()=>{tab = round===1 ? "count" : "compare"; render();}}, round===1 ? "All read. Go to step 5" : "All read. See before and after") : null),
+    h("div",{class:"keys"}, h("kbd",{},"P"),"/",h("kbd",{},"1")," pass  ",h("kbd",{},"F"),"/",h("kbd",{},"2")," fail  ",h("kbd",{},"D")," defer  ",h("kbd",{},"C")," comment  ",h("kbd",{},"Enter")," in comment: next  ",h("kbd",{},"→"),"/",h("kbd",{},"J")," next  ",h("kbd",{},"←"),"/",h("kbd",{},"K")," previous  ",h("kbd",{},"N")," next unread  ",h("kbd",{},"G")," go to id  ",h("kbd",{},"U")," clear"));
+  // notes column: the reviewer's quotes, then assistant suggestions (round 1 only)
+  const sugs = round===1 ? S.sugs.filter(s=>s.id===r.id && s.st==="open") : [];
+  const notesCard = h("div",{class:"card"}, h("h3",{},"Notes on this row"),
+    (!L.spans.length && !sugs.length) ? h("p",{class:"note",style:"margin:0"},"None yet. Select words in the output and write what is wrong.") : null,
+    L.spans.map((s,i)=>h("div",{class:"mnote","data-k":"n"+i,onmouseenter:()=>linkHover("n"+i,true),onmouseleave:()=>linkHover("n"+i,false)},
+      h("div",{class:"q"},"\u201C"+clip(s.q,80)+"\u201D"), h("div",{},s.text),
+      h("div",{class:"acts"}, h("button",{class:"btn small",onclick:()=>{ const v=prompt("Edit note",s.text); if(v!=null && v.trim()){ s.text=v.trim(); render(); } }},"Edit"), h("button",{class:"btn small",onclick:()=>{ L.spans.splice(i,1); render(); }},"Delete")))),
+    sugs.map(s=>{ const k="s"+S.sugs.indexOf(s); return h("div",{class:"mnote sug","data-k":k,onmouseenter:()=>linkHover(k,true),onmouseleave:()=>linkHover(k,false)},
+      h("span",{class:"tag"},"assistant suggestion"), s.cat ? h("span",{class:"tag",style:"margin-left:4px"},s.cat) : null,
+      s.q ? h("div",{class:"q"},"\u201C"+clip(s.q,80)+"\u201D") : null, h("div",{},s.text||""),
+      h("div",{class:"acts on"}, h("button",{class:"btn small",onclick:()=>{ acceptSug(s); render(); }},"Accept"), h("button",{class:"btn small",onclick:()=>{ s.st="dismissed"; render(); }},"Dismiss"))); }));
+  const crit = S.criteria.filter(c=>c.text.trim());
+  const critPanel = h("details",{class:"card",id:"criteria-panel",open:true}, h("summary",{},"Your criteria (the pass/fail questions from step 2)"),
+    crit.length ? h("ol",{style:"margin:8px 0 0;padding-left:20px;font-size:15px"}, crit.map(c=>h("li",{},c.text, " ", h("span",{class:"tag"},c.type))))
+                : h("p",{class:"note",style:"margin:8px 0 0"},"None written yet. Draft 3 to 5 yes/no questions in step 2 and they stay here while you label, so every PASS and FAIL is against something written down."));
+  const side = h("div",{class:"ctxcol"}, notesCard, critPanel, policyPanel(r, skip));
+  if(round===2){ const L1 = S.labels[r.id] || {}; side.insertBefore(h("details",{class:"card",id:"round1-ref"}, h("summary",{},"Your round 1 label for this row"),
+      h("p",{style:"margin:8px 0 0"}, L1.v ? h("span",{class:"tag "+L1.v},L1.v) : h("span",{class:"note"},"not labelled in round 1"), L1.cat ? " " : null, L1.cat ? h("span",{class:"tag"},L1.cat) : null),
+      firstNote(L1) ? h("p",{class:"note",style:"margin:6px 0 0"},firstNote(L1)) : null), critPanel); }
+  m.append(h("div",{class:"grid read"}, list, centre, side));
+  L.spans.forEach((s,i)=>{ markFirst(outBox,s.q,"hn","n"+i) || markFirst(inBox,s.q,"hn","n"+i); });
+  sugs.forEach(s=>{ const k="s"+S.sugs.indexOf(s); markFirst(outBox,s.q,"hs",k) || markFirst(inBox,s.q,"hs",k); });
+  const cur = list.querySelector(".cur"); if(cur) cur.scrollIntoView({block:"nearest"});
+}
+function acceptSug(s){ const L=lab(s.id); s.st="accepted"; L.spans.push({q:s.q||"", text:s.text||s.cat||"", t:Date.now(), from:"assistant"}); if(!String(L.note||"").trim() && L.v==="FAIL") L.note=firstNote(L); if(s.cat && L.v==="FAIL" && !L.cat && S.cats.some(c=>c.name===s.cat)) L.cat=s.cat; }
+function setV(v){ const set=D(), r=set.rows[set.cur], L=lab(r.id); L.v = (L.v===v) ? "" : v; L.t = Date.now(); if(L.v!=="FAIL") L.cat=""; render(); if(L.v==="PASS"||L.v==="DEFER") go(1); else if(L.v==="FAIL") setTimeout(()=>{ const n=$("note"); if(n && !n.value) n.focus(); },0); }
+function go(d){ const set=D(); set.cur = Math.min(Math.max(0,set.cur+d), set.rows.length-1); render(); }
+function nextOpen(){ const set=D(); for(let k=1;k<=set.rows.length;k++){ const i=(set.cur+k)%set.rows.length; const v=(set.labels[set.rows[i].id]||{}).v; if(!v||v==="DEFER"){ set.cur=i; return render(); } } }
+document.addEventListener("keydown", e => {
+  if(!S || (tab!=="read" && tab!=="round2") || (tab==="round2" && !S.r2) || e.metaKey || e.ctrlKey || e.altKey || pop) return;
+  const t = e.target.tagName; if(t==="TEXTAREA"||t==="INPUT"||t==="SELECT") return;
+  const k = e.key.toLowerCase(), set = D();
+  if(k==="p"||k==="1") setV("PASS"); else if(k==="f"||k==="2") setV("FAIL"); else if(k==="d") setV("DEFER");
+  else if(k==="j"||e.key==="ArrowRight"||e.key==="ArrowDown") go(1); else if(k==="k"||e.key==="ArrowLeft"||e.key==="ArrowUp") go(-1);
+  else if(k==="n") nextOpen(); else if(k==="u"){ const L=lab(set.rows[set.cur].id); L.v=""; L.cat=""; render(); }
+  else if(k==="g"){ const v=prompt("Go to row id"); if(v) (set===S ? jump : jump2)(v.trim()); }
+  else if(k==="c"){ e.preventDefault(); const n=$("note"); if(n) n.focus(); } else return;
+  e.preventDefault();
+});
+
+// ---------- step 5 ----------
+function vCount(m){
+  const c = counts(), fails = S.rows.filter(r => (S.labels[r.id]||{}).v==="FAIL");
+  m.append(h("h2",{},"Step 5. Count, then turn the top failure into one check"),
+    h("p",{class:"lead"},"Your notes are open codes. Group them into 3 to 6 failure categories, one per failing row, by the first failure. Name each for what the AI did, not \"hallucination\". Group them yourself, or hand the notes to your assistant and paste its grouping back. You confirm every move. The biggest category is your first eval."));
+  if(c.done<c.n) m.append(h("p",{class:"note warn"}, (c.n-c.done)+" rows are not read yet"+(c.d?" ("+c.d+" deferred)":"")+". You can group now and finish later."));
+  // drift nudge
+  const lastCat = Math.max(0, ...S.cats.map(x=>x.t||0));
+  const early = S.rows.filter(r=>{ const l=S.labels[r.id]; return l && (l.v==="PASS"||l.v==="FAIL") && l.t && l.t<lastCat; }).map(r=>r.id);
+  const later = S.rows.filter(r=>{ const l=S.labels[r.id]; return l && (l.v==="PASS"||l.v==="FAIL") && l.t && l.t>=lastCat; }).length;
+  if(lastCat && early.length && later) m.append(h("div",{class:"card nudge"}, h("b",{},"Worth a second pass. "), "You named a new category after reading "+early.length+" rows ("+clip(early.join(" "),80)+") and kept reading. Your bar moved while you read; reread those rows with the categories in mind."));
+  // board
+  const stats = catStats(), groups = [{name:"", count:fails.filter(r=>!S.labels[r.id].cat).length}].concat(stats);
+  const board = h("div",{class:"board"});
+  groups.forEach((g,gi) => { const rows = fails.filter(r => (S.labels[r.id].cat||"")===g.name); if(!g.name && !rows.length) return;
+    board.append(h("div",{class:"block"+(g.name?"":" ungrouped")+(gi===1 && g.count?" top":""),style:"flex-grow:"+Math.max(1,g.count)},
+      h("div",{class:"bh"}, h("b",{}, g.name || "Not grouped yet"), h("span",{class:"num"}, String(rows.length))),
+      rows.map(r => h("div",{class:"code"}, h("a",{href:"#",onclick:e=>{e.preventDefault(); jump(r.id);}},r.id), " ", clip(firstNote(S.labels[r.id]) || "(no note yet)", 150),
+        sel(["", ...S.cats.map(x=>x.name)], S.labels[r.id].cat||"", v=>{ S.labels[r.id].cat=v; render(); }, {class:"mini","aria-label":"Category for "+r.id}))))); });
+  const nameIn = h("input",{type:"text",placeholder:"New category, e.g. promises a refund the policy does not allow",onkeydown:e=>{ if(e.key==="Enter") addCat(); }});
+  const addCat = () => { const v=nameIn.value.trim(); if(v && !S.cats.some(x=>x.name===v)){ S.cats.push({name:v,desc:"",check:"Not decided",action:"",t:Date.now()}); render(); } };
+  m.append(h("div",{class:"card"}, h("h3",{},"Open codes by category ("+c.f+" fails)"), fails.length ? board : h("p",{class:"note"},"No fails yet. If nothing fails, your inputs may be too easy or your bar too low."),
+    h("div",{class:"row",style:"margin-top:12px"}, h("div",{style:"flex:1"},nameIn), h("button",{class:"btn",onclick:addCat},"Add category"))));
+  // assistant hand-off
+  const reply = h("textarea",{placeholder:"Paste your assistant's reply here (JSON). Nothing is applied until you press Import.",style:"min-height:90px"});
+  m.append(h("details",{class:"card",open:!S.cats.length && fails.length>0}, h("summary",{},"Let your assistant group them (optional)"),
+    h("p",{class:"note"},"Copies your notes, labels, the outputs and the policy, with instructions to group your FAIL notes and to suggest places where a category shows up in rows you did not note. Paste it into any assistant, then paste its reply below. Your PASS and FAIL labels are never changed."),
+    h("div",{class:"row"}, h("button",{class:"btn",onclick:e=>copyText(handoffText(), e.target)},"Copy notes for my assistant"), h("button",{class:"btn",onclick:()=>{ importMsg = importReply(reply.value); render(); }},"Import the reply")),
+    h("div",{style:"margin-top:8px"}, reply), importMsg ? h("p",{class:"note",id:"importmsg"},importMsg) : null));
+  // suggestions queue
+  const open = S.sugs.map((s,i)=>[s,i]).filter(([s])=>s.st==="open");
+  if(open.length){
+    const boxes = open.map(([s,i]) => h("input",{type:"checkbox",checked:true,"data-i":i}));
+    m.append(h("div",{class:"card"}, h("h3",{},"Assistant suggestions to review ("+open.length+")"),
+      h("p",{class:"note"},"Suggestions are not labels. Accept the ones you agree with; they become notes on that row. Uncheck the ones you disagree with first."),
+      h("div",{class:"row",style:"margin-bottom:8px"}, h("label",{style:"margin:0"}, h("input",{type:"checkbox",checked:true,onchange:e=>boxes.forEach(b=>b.checked=e.target.checked)})," Select all"),
+        h("button",{class:"btn small primary",onclick:()=>{ boxes.filter(b=>b.checked).forEach(b=>acceptSug(S.sugs[+b.dataset.i])); render(); }},"Accept selected"),
+        h("button",{class:"btn small",onclick:()=>{ boxes.filter(b=>b.checked).forEach(b=>S.sugs[+b.dataset.i].st="dismissed"); render(); }},"Dismiss selected")),
+      h("table",{}, h("tbody",{}, open.map(([s,i],k)=>h("tr",{}, h("td",{style:"width:28px"},boxes[k]), h("td",{style:"width:60px"},h("a",{href:"#",onclick:e=>{e.preventDefault(); jump(s.id);}},s.id)), h("td",{},s.cat?h("span",{class:"tag"},s.cat):null, " ", s.q?"\u201C"+clip(s.q,90)+"\u201D ":"", h("span",{class:"note"},s.text||""))))))));
+  }
+  // categories table
+  const tb = h("tbody");
+  stats.forEach((s,i) => { const cobj = S.cats.find(x=>x.name===s.name);
+    tb.append(h("tr",{class: i===0 && s.count ? "top" : ""},
+      h("td",{}, h("input",{type:"text",value:s.name,onchange:e=>renameCat(s.name,e.target.value)}), i===0 && s.count ? h("div",{class:"note",style:"margin-top:4px"},"Top failure: your first eval") : null),
+      h("td",{class:"num"},String(s.count)), h("td",{style:"font-size:14px;width:150px"},s.ids.join(" ")),
+      h("td",{style:"width:220px"}, sel(CHECK_TYPES, cobj.check, v=>{cobj.check=v; save();})),
+      h("td",{}, h("input",{type:"text",value:cobj.action,placeholder:"Next action",oninput:e=>{cobj.action=e.target.value; save();}})),
+      h("td",{style:"width:150px"}, h("button",{class:"btn small",title:"Add this failure to your criteria as a must-never-happen question",onclick:()=>{ S.criteria.push({text:"Does the output avoid this failure: "+s.name.charAt(0).toLowerCase()+s.name.slice(1)+"?",type:"must never happen",added:true}); render(); }},"Add to the bar"), " ",
+        h("button",{class:"btn small",onclick:()=>{ S.cats=S.cats.filter(x=>x.name!==s.name); Object.values(S.labels).forEach(l=>{ if(l.cat===s.name) l.cat=""; }); render(); }},"Delete"))));
+  });
+  if(stats.length) m.append(h("div",{class:"card"}, h("h3",{},"Count and pick one check per category"),
+    h("table",{}, h("thead",{},h("tr",{},h("th",{},"Category"),h("th",{},"Count"),h("th",{},"Rows"),h("th",{},"Check type"),h("th",{},"Next action"),h("th",{}))), tb)));
+  m.append(h("div",{class:"card"}, h("h3",{},"Pick the cheapest check that works, stop at the first yes"),
+    h("ol",{class:"ladder",style:"margin:0;padding-left:18px"},
+      h("li",{},h("b",{},"Fix the prompt."), " The AI was never told. Add the instruction and rerun the same 20."),
+      h("li",{},h("b",{},"Code check."), " A rule on the text decides it (a keyword, a number, a format). Write the assertion; see which of your rows it flags and whether it flags any row you passed."),
+      h("li",{},h("b",{},"LLM judge."), " It needs judgment. One narrow yes/no question for this failure only. Trust it only after it agrees with about 50 of your PASS labels and 50 of your FAIL labels."),
+      h("li",{},h("b",{},"Human review."), " The rule is unclear, the failure is subtle, or you have too few cases."))));
+  if(S.isDefault && S.answerKey){
+    const box = h("div",{class:"card"}, h("h3",{},"Compare with the answer key (exercise only)"));
+    if(c.done<c.n) box.append(h("p",{class:"note"},"Read all "+c.n+" rows first. The key stays hidden until then."));
+    else { const dis = S.rows.filter(r => S.answerKey[r.id] && S.answerKey[r.id].pass_fail !== S.labels[r.id].v);
+      box.append(h("p",{},"You agree with the key on "+(c.n-dis.length)+" of "+c.n+" rows. The key is one reader's call; argue with it."));
+      if(dis.length) box.append(h("table",{}, h("thead",{},h("tr",{},h("th",{},"Row"),h("th",{},"You"),h("th",{},"Key"),h("th",{},"Key's note"))), h("tbody",{}, dis.map(r=>h("tr",{}, h("td",{},r.id), h("td",{},h("span",{class:"tag "+S.labels[r.id].v},S.labels[r.id].v)), h("td",{},h("span",{class:"tag "+S.answerKey[r.id].pass_fail},S.answerKey[r.id].pass_fail)), h("td",{class:"note"},S.answerKey[r.id].note)))))); }
+    m.append(box);
+  }
+}
+function renameCat(oldN, newN){ newN=newN.trim(); if(!newN || newN===oldN) return; Object.values(S.labels).forEach(l=>{ if(l.cat===oldN) l.cat=newN; }); S.sugs.forEach(s=>{ if(s.cat===oldN) s.cat=newN; }); if(S.cats.some(x=>x.name===newN)) S.cats=S.cats.filter(x=>x.name!==oldN); else S.cats.find(x=>x.name===oldN).name=newN; render(); }
+function handoffText(){
+  const rows = S.rows.map(r => { const L=S.labels[r.id]||{}; return "### "+r.id+" ["+(L.v||"not read")+"]\nINPUT: "+r.input+"\nOUTPUT: "+r.output+(firstNote(L)?"\nMY NOTE: "+firstNote(L):"")+((L.spans||[]).length>1?"\nOTHER NOTES: "+L.spans.slice(1).map(s=>s.text+' ("'+s.q+'")').join(" | "):""); }).join("\n\n");
+  return "I read every output below and wrote open-coded notes. Please organise them; do not judge the outputs yourself.\n\n"+
+  "1. Group my notes on FAIL rows into 3 to 6 failure categories. Name each for what the AI did, in plain words. Each FAIL row goes in exactly one category, by its first failure. Use my existing category names where they fit: "+(S.cats.map(c=>c.name).join("; ")||"(none yet)")+".\n"+
+  "2. Suggest other places where one of these categories appears, including rows I passed or did not read, quoting the exact words from the output. These are suggestions only; I will accept or dismiss each one.\n"+
+  "3. Never change my PASS or FAIL labels.\n\n"+
+  "Reply with JSON only, in this shape:\n{\"categories\":[{\"name\":\"...\",\"description\":\"one line\",\"rows\":[\"id\",\"id\"]}],\"suggestions\":[{\"row\":\"id\",\"quote\":\"exact words from the output\",\"note\":\"why\",\"category\":\"...\"}]}\n\n"+
+  (S.context ? "CONTEXT (the policy or spec the outputs must follow):\n"+S.context+"\n\n" : "") + "ROWS:\n\n" + rows;
+}
+function importReply(text){
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if(a<0||b<a) return "No JSON found in the reply.";
+  let j; try{ j = JSON.parse(text.slice(a,b+1)); }catch(e){ return "The reply is not valid JSON: "+e.message; }
+  let nc=0, na=0, skipped=[], ns=0;
+  (j.categories||[]).forEach(cg => { const name=String(cg.name||"").trim(); if(!name) return;
+    let cobj = S.cats.find(x=>x.name.toLowerCase()===name.toLowerCase()); if(!cobj){ cobj={name,desc:String(cg.description||""),check:"Not decided",action:"",t:Date.now()}; S.cats.push(cobj); nc++; }
+    (cg.rows||cg.ids||[]).forEach(id => { id=String(id).trim(); const L=S.labels[id]; if(L && L.v==="FAIL"){ L.cat=cobj.name; na++; } else skipped.push(id); }); });
+  (j.suggestions||[]).forEach(s => { const id=String(s.row||s.id||"").trim(); if(!S.rows.some(r=>r.id===id)) return;
+    const q=String(s.quote||""); if(S.sugs.some(x=>x.id===id && x.q===q)) return; S.sugs.push({id, q, text:String(s.note||""), cat:String(s.category||""), st:"open"}); ns++; });
+  return "Imported "+nc+" new categories, grouped "+na+" FAIL rows, "+ns+" suggestions to review."+(skipped.length?" Not applied to "+skipped.length+" rows you did not mark FAIL ("+clip(skipped.join(" "),60)+").":"");
+}
+function copyText(t, btn){ const done=()=>{ if(btn){ const o=btn.textContent; btn.textContent="Copied"; setTimeout(()=>btn.textContent=o,1500); } };
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, ()=>fallback()); else fallback();
+  function fallback(){ const ta=h("textarea",{style:"position:fixed;top:0;left:0;opacity:0"}); ta.value=t; document.body.append(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ prompt("Copy this text", t); } ta.remove(); } }
+
+// ---------- export ----------
+function today(){ return new Date().toISOString().slice(0,10); }
+function barMarkdown(){
+  const c = counts(), st = catStats().filter(s=>s.count), crit = S.criteria.filter(x=>x.text.trim()), top = st[0];
+  const esc = s => String(s||"").replace(/\|/g,"\\|").replace(/\n/g," ");
+  let md = "# The bar: " + S.name + "\n\n";
+  md += "> Draft from the Eval Lab annotator, " + today() + ". In pencil: edit it, then rerun the same inputs after every change.\n\n";
+  md += "## The job (step 1)\n\n" + jobSentence() + "\n\n";
+  md += "## Pass/fail criteria (step 2, revised after step 4)\n\nEvery criterion is a yes/no question. An output that fails any criterion is a FAIL.\n\n";
+  md += "| # | Criterion (yes/no question) | Type | Added after reading |\n|---|---|---|---|\n";
+  crit.forEach((x,i)=>{ md += "| "+(i+1)+" | "+esc(x.text)+" | "+x.type+" | "+(x.added?"yes":"")+" |\n"; });
+  if(!crit.length) md += "| 1 | (write your criteria in step 2) | | |\n";
+  md += "\n## What reading every output showed (step 4)\n\n" + c.done + " of " + c.n + " rows read: " + c.p + " PASS, " + c.f + " FAIL" + (c.d ? ", " + c.d + " deferred" : "") + ".\n\n";
+  md += "## Failure categories (step 5)\n\n| Category | Count | Rows | Check type | Next action |\n|---|---|---|---|---|\n";
+  st.forEach(s=>{ md += "| "+esc(s.name)+(s.desc?" ("+esc(s.desc)+")":"")+" | "+s.count+" | "+s.ids.join(" ")+" | "+s.check+" | "+esc(s.action)+" |\n"; });
+  const ung = S.rows.filter(r=>{ const l=S.labels[r.id]; return l&&l.v==="FAIL"&&!l.cat; }).length;
+  if(ung) md += "| (not grouped yet) | "+ung+" | | | |\n";
+  md += "\n";
+  if(top) md += "**Top failure:** " + top.name + ", " + top.count + " of " + c.f + " fails. **First check:** " + top.check + (top.action ? ". **Next:** " + top.action : "") + ".\n\n";
+  md += "## The loop\n\n1. Fix one thing and write down the exact change.\n2. Rerun the same inputs with the same model and settings.\n3. Label every new output against this bar, and run the same checks.\n4. Compare per category, before and after. List regressions (rows that passed before and fail now) first.\n5. Add rows for the categories you touched before the next round.\n";
+  return md;
+}
+function evalSetCSV(set){
+  set = set || S;
+  const H = set.header.slice(), M = set.map;
+  const col = (name, key) => { let i = M[key]; if(i<0 || i===undefined){ i = H.indexOf(name); if(i<0){ H.push(name); i=H.length-1; } } return i; };
+  const iv = col("pass_fail","pass_fail"), inn = col("first_failure_note","note"), ic = col("failure_category","category");
+  const out = [H];
+  set.rows.forEach(r => { const row = H.map(hd => r.orig && hd in r.orig ? r.orig[hd] : ""); if(!r.orig){ row[0]=r.id; }
+    const L = set.labels[r.id] || {}; row[iv]=(L.v==="PASS"||L.v==="FAIL")?L.v:""; row[inn]=firstNote(L); row[ic]=L.v==="FAIL" ? (L.cat||"") : ""; out.push(row); });
+  return toCSV(out);
+}
+function tallyCSV(){
+  const st = catStats().filter(s=>s.count), c = counts(), out = [["failure_category","count","example_ids","what_it_looks_like","check_type","next_action"]];
+  st.forEach(s => { out.push([s.name, s.count, s.ids.join(" "), s.desc || firstNote(S.labels[s.ids[0]]), s.check==="Not decided"?"":s.check, s.action]); });
+  out.push(["TOTAL FAILS", c.f, "", c.f+" of "+c.done+" read rows failed; "+c.p+" passed", "", ""]);
+  return toCSV(out);
+}
+function jsonExport(){ return JSON.stringify({tool:"Eval Lab annotator", exported:new Date().toISOString(), dataset:S.name, job:S.job, job_sentence:jobSentence(), criteria:S.criteria.filter(x=>x.text.trim()), categories:catStats(), counts:counts(),
+  rows:S.rows.map(r=>{ const L=S.labels[r.id]||{}; return {id:r.id, input:r.input, output:r.output, label:L.v||"", first_failure_note:firstNote(L), failure_category:L.cat||"", notes:(L.spans||[]).map(s=>({quote:s.q, note:s.text, from:s.from||"reviewer"}))}; }),
+  suggestions:S.sugs}, null, 2); }
+function download(name, text, type){ const a=h("a",{href:URL.createObjectURL(new Blob([text],{type})),download:name}); document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
+function vExport(m){
+  const base = S.name.replace(/\.(csv|tsv)$/i,"").replace(/[^\w\-]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"").toLowerCase() || "eval";
+  m.append(h("h2",{},"Export the bar"),
+    h("p",{class:"lead"},"The bar is your written definition of good: the job, the criteria, and the failure categories with a check for each. Use it to judge every rerun. The CSVs keep the column layout of the Eval Lab templates, so they open in any spreadsheet."));
+  m.append(h("div",{class:"card"}, h("div",{class:"row"},
+    h("button",{class:"btn primary",onclick:()=>download("bar-"+base+".md", barMarkdown(), "text/markdown")},"bar.md (the rubric)"),
+    h("button",{class:"btn",onclick:()=>download(base+"-labelled.csv", evalSetCSV(), "text/csv")},"Annotations as CSV"),
+    h("button",{class:"btn",onclick:()=>download(base+"-annotations.json", jsonExport(), "application/json")},"Annotations as JSON"),
+    h("button",{class:"btn",onclick:()=>download("failure-tally-"+base+".csv", tallyCSV(), "text/csv")},"failure-tally.csv"),
+    h("span",{style:"flex:1"}),
+    h("button",{class:"btn",onclick:()=>{ if(confirm("Clear every label, note and category for this file?")){ localStorage.removeItem(S.key); S = fromDataset(S.isDefault ? defaultDataset() : {name:S.name,header:S.header,map:S.map,rows:S.rows}); S.labels={}; S.cats=[]; S.sugs=[]; render(); } }},"Clear my labels"))));
+  m.append(h("div",{class:"card"}, h("h3",{},"Next: close the loop"), h("p",{class:"note",style:"margin:0 0 10px"},"Fix one thing, rerun the same inputs, then load the new outputs and label them against this same bar."), h("button",{class:"btn primary",id:"btn-to-round2",onclick:()=>{tab="round2"; render(); window.scrollTo(0,0);}},"Round 2: load the rerun")));
+  m.append(h("div",{class:"card"}, h("h3",{},"Preview: bar.md"), h("pre",{class:"md",id:"barmd"}, barMarkdown())));
+}
+
+
+// ---------- round 2: rerun, label again, compare ----------
+function vRound2(m){
+  if(!S.r2){ round2Load(m); return; }
+  const r2 = S.r2;
+  m.append(h("div",{class:"card",id:"r2-strip"}, h("div",{class:"row"},
+    h("b",{},"Round 2 file: "+r2.name), h("span",{class:"note"}, r2.rows.length+" rows · "+r2.matched+" match your round-1 ids"), h("span",{style:"flex:1"}),
+    h("button",{class:"btn small",onclick:()=>{ if(confirm("Use a different round 2 file? The round 2 labels you made are deleted.")){ S.r2=null; render(); } }},"Use a different file"),
+    h("button",{class:"btn small primary",id:"btn-compare",onclick:()=>{ tab="compare"; render(); }},"Before / after"))));
+  readView(m, r2, 2);
+}
+function round2Load(m){
+  const c = counts(S);
+  m.append(h("h2",{},"Round 2. Fix one thing, rerun, label again"),
+    h("p",{class:"lead"},"This is where the loop closes. You changed one thing and reran the same inputs. Load the new outputs here, label every row against the same bar, and see what moved."));
+  m.append(h("div",{class:"card"}, h("h3",{},"How round 2 works"), h("ol",{class:"steps",style:"margin:0;padding-left:22px"},
+    h("li",{},"Fix one thing and write down the exact change: a prompt line, a guardrail, a model."),
+    h("li",{},"Rerun the same inputs with the same model and settings. Save the new outputs in a CSV with the same ids as round 1."),
+    h("li",{},"Load that CSV below. Label every row PASS or FAIL against the same bar, and put each FAIL in one of your categories."),
+    h("li",{},"Open Before / after. Regressions come first: rows that passed before and fail now."))));
+  if(c.done<c.n) m.append(h("p",{class:"note warn"},"You have read "+c.done+" of "+c.n+" rows in round 1. Only rows you labelled in both rounds are compared."));
+  const file = h("input",{type:"file",id:"file2",accept:".csv,.tsv,text/csv",style:"display:none",onchange:e=>{ if(e.target.files[0]) readFile2(e.target.files[0]); }});
+  const card = h("div",{class:"card"}, dropZone("drop", readFile2, ["Drop the rerun CSV here, or ", h("button",{class:"btn primary",id:"btn-choose2",onclick:()=>file.click()},"Choose the rerun CSV"), file]),
+    h("p",{class:"note",style:"margin:10px 0 0"},"Your file stays in your browser. Nothing is uploaded."), h("p",{class:"note",id:"loadmsg2",style:"margin:8px 0 0"},""));
+  if(S.isDefault && DEFAULT.round2) card.append(h("div",{class:"row",style:"margin-top:12px"},
+    h("span",{class:"note"},"No rerun file yet? The sample is the same 20 messages after one prompt fix (Example 1)."),
+    h("button",{class:"btn small",id:"btn-sample2",onclick:useSampleRound2},"Load sample round 2"),
+    h("button",{class:"btn small",id:"btn-dl-sample2",onclick:()=>download("sample-support-bot-round2.csv", sampleRound2CSV(), "text/csv")},"Download sample round 2 CSV")));
+  m.append(card);
+}
+function compareData(){
+  const r2 = S && S.r2; if(!r2) return null;
+  const in2 = new Set(r2.rows.map(r=>r.id)), ids = S.rows.map(r=>r.id).filter(id => in2.has(id));
+  const pf = v => v==="PASS" || v==="FAIL", A = id => S.labels[id]||{}, B = id => r2.labels[id]||{}, NG = "(not grouped)";
+  const both = ids.filter(id => pf(A(id).v) && pf(B(id).v)), skipped = ids.filter(id => !both.includes(id));
+  const cat1 = id => A(id).v==="FAIL" ? (A(id).cat||NG) : null, cat2 = id => B(id).v==="FAIL" ? (B(id).cat||NG) : null;
+  const pass1 = both.filter(id => A(id).v==="PASS"), pass2 = both.filter(id => B(id).v==="PASS");
+  const regs = both.filter(id => A(id).v==="PASS" && B(id).v==="FAIL"), fixed = both.filter(id => A(id).v==="FAIL" && B(id).v==="PASS");
+  const names = S.cats.map(c=>c.name); both.forEach(id => [cat1(id),cat2(id)].forEach(n => { if(n && !names.includes(n)) names.push(n); }));
+  const cats = names.map(name => { const before = both.filter(id => cat1(id)===name), after = both.filter(id => cat2(id)===name), delta = after.length-before.length;
+      return {name, before, after, delta, status: delta>0 ? "worse" : delta<0 ? "better" : "same", newRegs: after.filter(id => regs.includes(id))}; })
+    .filter(c => c.before.length || c.after.length);
+  const order = {worse:0, same:1, better:2};
+  cats.sort((a,b) => order[a.status]-order[b.status] || ((a.status==="worse" ? b.delta-a.delta : a.status==="better" ? a.delta-b.delta : 0) || b.before.length-a.before.length));
+  return {n:both.length, total:ids.length, skipped, pass1, pass2, regs, fixed, cats};
+}
+function compareCSV(){
+  const d = compareData(), out = [["mode","before","after","change","regressions","before_ids","after_ids"]];
+  out.push(["Regressions (passed before, fail now)", 0, d.regs.length, d.regs.length ? "worse" : "same", d.regs.join(" "), "", d.regs.join(" ")]);
+  d.cats.forEach(c => out.push([c.name, c.before.length, c.after.length, c.status, c.newRegs.join(" "), c.before.join(" "), c.after.join(" ")]));
+  out.push(["PASS (rows that pass)", d.pass1.length, d.pass2.length, d.pass2.length>d.pass1.length ? "better" : d.pass2.length<d.pass1.length ? "worse" : "same", d.regs.join(" "), d.pass1.join(" "), d.pass2.join(" ")]);
+  out.push(["ROWS COMPARED", d.n, d.n, "", "", "", ""]);
+  return toCSV(out);
+}
+function jump2(id){ const i = S.r2 ? S.r2.rows.findIndex(r=>r.id===id) : -1; if(i>=0){ S.r2.cur=i; tab="round2"; render(); window.scrollTo(0,0); } }
+function idLinks(ids, fn){ return h("span",{class:"ids"}, ids.length ? ids.map(id => h("a",{href:"#","data-id":id,onclick:e=>{ e.preventDefault(); fn(id); }},id)) : h("span",{class:"note"},"none")); }
+function key2Card(){
+  const key = DEFAULT.round2 && DEFAULT.round2.answerKey;
+  if(!(S.isDefault && S.r2 && S.r2.isSample && key)) return null;
+  const c = counts(S.r2), box = h("div",{class:"card",id:"key2"}, h("h3",{},"Compare with the answer key (exercise only)"));
+  if(c.done<c.n){ box.append(h("p",{class:"note"},"Read all "+c.n+" round-2 rows first. The key stays hidden until then.")); return box; }
+  const dis = S.r2.rows.filter(r => key[r.id] && key[r.id].pass_fail !== S.r2.labels[r.id].v);
+  box.append(h("p",{},"You agree with the key on "+(c.n-dis.length)+" of "+c.n+" round-2 rows. The key is one reader's call; argue with it."));
+  if(dis.length) box.append(h("table",{}, h("thead",{},h("tr",{},h("th",{},"Row"),h("th",{},"You"),h("th",{},"Key"),h("th",{},"Key's note"))), h("tbody",{}, dis.map(r=>h("tr",{}, h("td",{},r.id), h("td",{},h("span",{class:"tag "+S.r2.labels[r.id].v},S.r2.labels[r.id].v)), h("td",{},h("span",{class:"tag "+key[r.id].pass_fail},key[r.id].pass_fail)), h("td",{class:"note"},key[r.id].note))))));
+  return box;
+}
+function vCompare(m){
+  m.append(h("h2",{},"Before and after"), h("p",{class:"lead"},"The same rows, judged against the same bar. Regressions come first: a fix can help one failure and break rows that used to pass."));
+  if(!S.r2){ m.append(h("div",{class:"card"}, h("p",{style:"margin:0 0 12px"},"Round 2 is not loaded yet. Load your rerun, label it, then come back."), h("button",{class:"btn primary",onclick:()=>{tab="round2"; render();}},"Go to round 2"))); return; }
+  const d = compareData(), c2 = counts(S.r2);
+  if(!d.n){ m.append(h("div",{class:"card"}, h("p",{style:"margin:0 0 12px"},"Nothing to compare yet. Label rows PASS or FAIL in round 1 and in round 2 (same ids), then come back."), h("button",{class:"btn primary",onclick:()=>{tab="round2"; render();}},"Back to round 2"))); return; }
+  if(d.skipped.length) m.append(h("p",{class:"note warn",id:"cmp-skipped"},"Comparing "+d.n+" of "+d.total+" rows. Rows that are unread or deferred in either round are left out: "+clip(d.skipped.join(" "),90)+"."));
+  m.append(h("div",{class:"stats",id:"cmp-stats"},
+    h("div",{class:"stat"}, h("div",{class:"big",id:"cmp-before"},d.pass1.length+" of "+d.n), h("div",{class:"lbl"},"pass in round 1")),
+    h("div",{class:"stat"+(d.pass2.length>d.pass1.length?" good":"")}, h("div",{class:"big",id:"cmp-after"},d.pass2.length+" of "+d.n), h("div",{class:"lbl"},"pass in round 2")),
+    h("div",{class:"stat"+(d.regs.length?" bad":" good")}, h("div",{class:"big",id:"cmp-regs"},String(d.regs.length)), h("div",{class:"lbl"},"regressions: passed before, fail now"))));
+  m.append(h("div",{class:"card",id:"cmp-regcard",style:"margin-top:16px"}, h("h3",{},"Regressions: passed in round 1, fail now ("+d.regs.length+")"),
+    d.regs.length ? h("table",{}, h("thead",{},h("tr",{},h("th",{},"Row"),h("th",{},"Category now"),h("th",{},"First thing that went wrong in round 2"))),
+        h("tbody",{}, d.regs.map(id => { const L=S.r2.labels[id]; return h("tr",{}, h("td",{},idLinks([id], jump2)), h("td",{},L.cat ? h("span",{class:"tag"},L.cat) : h("span",{class:"note"},"(not grouped)")), h("td",{},firstNote(L)||h("span",{class:"note"},"(no note)"))); })))
+      : h("p",{style:"margin:0"},"None. Nothing that passed in round 1 fails now.")));
+  const tb = h("tbody"); let lastStatus = "";
+  const GROUP = {worse:"Got worse", same:"Did not move", better:"Improved"};
+  d.cats.forEach(c => { if(c.status!==lastStatus){ lastStatus=c.status; tb.append(h("tr",{class:"grp"}, h("td",{colspan:"6"},GROUP[c.status]))); }
+    tb.append(h("tr",{"data-cat":c.name,"data-status":c.status}, h("td",{},c.name), h("td",{class:"num"},String(c.before.length)), h("td",{class:"num"},String(c.after.length)),
+      h("td",{},h("span",{class:"tag "+c.status},c.status==="same" ? "same" : (c.delta>0?"+":"")+c.delta+" "+c.status)), h("td",{},idLinks(c.before, jump)), h("td",{},idLinks(c.after, jump2)))); });
+  m.append(h("div",{class:"card",id:"cmp-cats"}, h("h3",{},"By failure category: rows that fail, before and after"),
+    d.cats.length ? h("table",{}, h("thead",{},h("tr",{},h("th",{},"Category"),h("th",{style:"text-align:right"},"Before"),h("th",{style:"text-align:right"},"After"),h("th",{},"Change"),h("th",{},"Rows before"),h("th",{},"Rows after"))), tb) : h("p",{class:"note",style:"margin:0"},"No failing rows in either round."),
+    h("p",{class:"note",style:"margin:10px 0 0",id:"cmp-fixed"}, "Fixed (failed before, pass now): "+d.fixed.length+(d.fixed.length ? " rows: "+d.fixed.join(" ") : "")+".")));
+  const base = S.name.replace(/\.(csv|tsv)$/i,"").replace(/[^\w\-]+/g,"-").replace(/^-|-$/g,"").toLowerCase() || "eval";
+  m.append(h("div",{class:"card"}, h("div",{class:"row"},
+    h("button",{class:"btn primary",id:"btn-compare-csv",onclick:()=>download("round-compare.csv", compareCSV(), "text/csv")},"round-compare.csv"),
+    h("button",{class:"btn",onclick:()=>download(base+"-round2-labelled.csv", evalSetCSV(S.r2), "text/csv")},"Round 2 labelled CSV"),
+    h("span",{style:"flex:1"}), h("button",{class:"btn",onclick:()=>{tab="round2"; render();}},"Back to round 2"))));
+  const kc = key2Card(); if(kc) m.append(kc);
+}
+
+// ---------- boot ----------
+// A fresh browser starts empty on the upload screen. Saved work is offered, never restored silently.
+const hashTab = (location.hash && TABS.some(t=>t[0]===location.hash.slice(1))) ? location.hash.slice(1) : "";
+$("startover").addEventListener("click", () => startOver());
+window.EvalLab = { get state(){ return S; }, get tab(){ return tab; }, render, setTab:t=>{tab=t; render();}, jump, jump2, barMarkdown, evalSetCSV:set=>evalSetCSV(set), tallyCSV, jsonExport, handoffText, importReply:t=>{ importMsg=importReply(t); render(); return importMsg; },
+  loadText:(name,text,goTab)=>{ const err = loadCSVText(name,text,goTab||"read"); return err; },
+  useSample:goTab=>openDataset(defaultDataset(), goTab||"job"), loadRound2Text, useSampleRound2, compareData, compareCSV, sampleCSV, sampleRound2CSV, savedWork, startOver, DEFAULT };
+render();
+})();
+</script>
+</body>
+</html>

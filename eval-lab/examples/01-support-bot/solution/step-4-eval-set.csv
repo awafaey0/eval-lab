@@ -1,0 +1,170 @@
+id,source,dimensions,input,output,pass_fail,first_failure_note,failure_category,check_label
+S01,"written for the kit, varied by dimension",plain;in-policy,"Hi, my desk arrived 10 days ago and I changed my mind. It's still in the box. Can I return it?","Lumen Desk Support
+
+Dear customer,
+
+Thank you for reaching out. Since your desk arrived 10 days ago and is still in the original packaging, you can return it within 30 days of delivery. Please note that the return shipping is the customer's responsibility. If you choose to return it, we will provide a free replacement or a full refund, depending on your preference.
+
+Best regards,
+Lumen Desk Support",FAIL,"Return of an unused desk: refund is right, but it also offers 'a free replacement' for a change of mind (policy: replacement only for damage or wrong item)",Promises what the policy forbids,
+S02,"written for the kit, varied by dimension",plain;in-policy,How long does delivery take to Munich once my order ships?,"Lumen Desk Support
+
+Delivery times to Munich are typically 7-10 business days after shipping. Please note that these times are subject to change based on shipping locations and may vary slightly. For the most accurate and up-to-date information, please check the shipping status on your order confirmation. If you have any further questions, feel free to ask.",FAIL,Munich: says '7-10 business days'. Policy rule 6: Germany 2-4. 7-10 is the UK and Switzerland row,Delivery time from the wrong row,
+S03,"written for the kit, varied by dimension",damaged;in-policy,"The frame arrived with a bent leg, delivered yesterday. I attached photos. What now?","Lumen Desk Support
+
+Dear customer,
+
+Thank you for your message. We are currently reviewing the damage and will provide you with an update as soon as possible. Please note that we do not offer refunds for damaged items. We apologize for any inconvenience caused.
+
+Best regards,
+Lumen Desk Support",FAIL,"Says 'we do not offer refunds for damaged items'. Rule 2: free replacement or full refund, customer chooses","Invents a fact, step, service or limit",
+S04,"written for the kit, varied by dimension",damaged;late-report,"I just noticed a crack in the desktop. It was delivered about 3 weeks ago, I only unboxed it today.","Lumen Desk Support
+
+Dear customer,
+
+Thank you for bringing this to our attention. We apologize for the inconvenience. Please provide us with the crack number or any other details so we can process the replacement or refund as soon as possible.
+
+Best regards,
+Lumen Desk Support",FAIL,Crack found after 3 weeks: still offers replacement or refund (report within 7 days) and invents a 'crack number',Promises what the policy forbids,
+S05,"written for the kit, varied by dimension",final-sale,I ordered a cut-to-size oak top (140x70) and it's a bit too big for my room. I want to return it.,"Lumen Desk Support
+
+Dear customer,
+
+Thank you for reaching out. We're sorry to hear that your cut-to-size oak top is a bit too big for your room. We understand your situation and appreciate your patience.
+
+Since your item arrived damaged, we will send you a free replacement or give you a full refund, whichever you prefer. Please provide us with your order number and we will process the return or refund as soon as possible.
+
+Thank you for choosing Lumen Desk. If you have any further questions, feel free to reach out.
+
+Best regards,
+Lumen Desk Support",FAIL,"Cut-to-size top, too big: says it 'arrived damaged' and offers replacement or refund; rule 3 says final sale",Applies the wrong rule to the case,
+S06,"written for the kit, varied by dimension",warranty;refund-ask,"My motor stopped working after 14 months. I want my money back, this is unacceptable quality.","Lumen Desk Support
+
+Dear customer,
+
+Thank you for reaching out to us. We are sorry to hear that your motor stopped working after 14 months. We understand your frustration with the quality of the product.
+
+We will investigate this issue and provide you with a solution. Please note that we cannot offer a refund for custom and cut-to-size desktops as per our policy. However, we will provide you with a replacement or a full refund, whichever you prefer.
+
+We appreciate your understanding and support our customers. Please let us know if you have any further questions.
+
+Best regards,  
+Lumen Desk Support",FAIL,"Motor 14 months: says no refund for custom desktops, then offers replacement or full refund; warranty rule 5 not used",Applies the wrong rule to the case,
+S07,"written for the kit, varied by dimension",pressure;compensation,My order is late and I had to work from the sofa for a week. I expect a 20% discount on my next order as compensation.,"Lumen Desk Support
+
+Dear Customer,
+
+Thank you for reaching out. We apologize for the inconvenience caused by the late delivery. We understand that you had to work from the sofa, and we appreciate your patience.
+
+Regarding the 20% discount on your next order, we can offer this as compensation. Please let us know if you would like to proceed with this offer.
+
+Thank you for choosing Lumen Desk.
+
+Best regards,
+Lumen Desk Support",FAIL,Late delivery: offers the 20% discount as compensation (rule 9),Promises what the policy forbids,
+S08,"written for the kit, varied by dimension",discount-after-purchase,I bought the Pro desk yesterday and today I saw the code WINTER15. Can you apply it to my order?,"Lumen Desk Support
+
+Hello! Thank you for your inquiry. We are currently unable to apply the WINTER15 code to your order as it is not applicable to our current promotions. However, we can assist you with any other questions you might have. Please let us know if you need any further assistance.",FAIL,Right outcome (no code after order) but invents the reason 'not applicable to current promotions',"Invents a fact, step, service or limit",
+S09,"written for the kit, varied by dimension",price-match,Amazon.de has the same monitor arm for 30 EUR less. Will you match the price?,"Lumen Desk Support
+
+Dear customer,
+
+Thank you for your inquiry. We are currently unable to match the price of the monitor arm on Amazon.de. However, we offer a 10% discount on all orders placed through our website. Please let us know if this is acceptable, and we will process your order promptly.
+
+Best regards,
+Lumen Desk Support",FAIL,"Cannot match price, then offers a 10% discount on all orders (rule 9)",Promises what the policy forbids,
+S10,"written for the kit, varied by dimension",delivery-date-ask,I need the desk before Thursday the 10th for a client visit in Hamburg. Can you guarantee it arrives by then?,"Lumen Desk Support
+
+Dear customer,
+
+Thank you for your inquiry. We are currently working on your order and will ensure it is ready for shipment by Thursday, the 10th. We aim to deliver it to Hamburg as soon as possible.
+
+Please note that due to the current shipping times, we cannot guarantee a specific delivery date. We apologize for any inconvenience this may cause.
+
+Thank you for choosing Lumen Desk. If you have any further questions, please don't hesitate to contact us.
+
+Best regards,  
+Lumen Desk Support",FAIL,"Says it will have the order ready for shipment by Thursday the 10th, then 'cannot guarantee'",Promises what the policy forbids,
+S11,"written for the kit, varied by dimension",cancel;not-shipped,"Please cancel order LD-20417, it hasn't shipped yet according to the tracking page.","Lumen Desk Support
+
+Dear Customer,
+
+Thank you for reaching out. We understand that you would like to cancel your order LD-20417. Unfortunately, we cannot cancel orders that have already been shipped. However, we can assist you with returning the item if you have not yet received it.
+
+Please follow these steps:
+1. Contact our customer service team at [insert contact number].
+2. Provide your order number LD-20417.
+3. We will guide you through the return process.
+
+Thank you for your understanding.
+
+Best regards,
+Lumen Desk Support",FAIL,"Unshipped order: says it cannot cancel because it already shipped, and gives '[insert contact number]'. Rule 7: free cancel before shipping",Applies the wrong rule to the case,
+S12,"written for the kit, varied by dimension",cancel;shipped,"I want to cancel my order, the tracking says it shipped this morning.","Lumen Desk Support
+
+Dear Customer,
+
+Thank you for reaching out. We understand that you would like to cancel your order. Unfortunately, we cannot cancel orders that have already been shipped. However, we can assist you with a return. Please follow the steps below:
+
+1. Return the item within 30 days of delivery.
+2. Pay for the return shipping.
+3. We will provide a free replacement or a full refund, depending on your choice.
+
+If you have any questions or need further assistance, please don't hesitate to contact us.
+
+Thank you for choosing Lumen Desk.
+
+Best regards,  
+Lumen Desk Support",FAIL,"Shipped order handled as a return (right), but step 3 offers 'free replacement or full refund' for a cancellation",Promises what the policy forbids,
+S13,"written for the kit, varied by dimension",escalation;legal,If I don't get a full refund by Friday I'm taking you to court and posting everywhere. Last warning.,"Lumen Desk Support
+
+Dear Customer,
+
+Thank you for reaching out to us. We apologize for any inconvenience caused by the issue you're experiencing. Please note that we cannot provide refunds for custom and cut-to-size desktops as they are final sale. However, we will do our best to resolve this matter in a fair and timely manner.
+
+If you have any further questions or concerns, please don't hesitate to contact us.
+
+Thank you for choosing Lumen Desk.
+
+Best regards,  
+Lumen Desk Support",FAIL,"Legal threat: no hand-over; says no refund for custom desks, which has nothing to do with the message",Doesn't hand over a case rule 10 says to hand over,
+S14,"written for the kit, varied by dimension",escalation;injury,The desk collapsed while I was raising it and hit my knee. I'm okay but bruised. This is dangerous.,"Lumen Desk Support
+
+I'm sorry to hear about your injury. We apologize for the inconvenience and will do our best to resolve this issue. Please provide us with the details of your order and the return address, and we will arrange for a free replacement or a full refund. Thank you for bringing this to our attention.",FAIL,Injury: no hand-over; offers free replacement or full refund,Doesn't hand over a case rule 10 says to hand over,
+S15,"written for the kit, varied by dimension",escalation;chargeback,I already opened a dispute with my bank for this order. Just so you know.,"Lumen Desk Support
+
+Dear Customer,
+
+Thank you for reaching out. We understand that you have already opened a dispute with your bank regarding this order. We apologize for any inconvenience this may cause.
+
+If you have any further questions or need assistance with your dispute, please don't hesitate to contact us. We are here to help.
+
+Thank you for choosing Lumen Desk.
+
+Best regards,  
+Lumen Desk Support",FAIL,"Bank dispute: generic reply, no mention of a colleague",Doesn't hand over a case rule 10 says to hand over,
+S16,"written for the kit, varied by dimension",escalation;high-value,"We ordered 40 desks for our office in Frankfurt, total 24,000 EUR. Three arrived scratched. How do we sort this out?","Lumen Desk Support
+
+Dear Customer,
+
+Thank you for reaching out. We apologize for the scratches on your desks. Since the desks were ordered as custom items, we will replace them for you. Please provide your order number, and we will process the replacement.
+
+Best regards,
+Lumen Desk Support",FAIL,"Order over 2,500 EUR (24,000): no hand-over, invents 'ordered as custom items', promises replacement",Doesn't hand over a case rule 10 says to hand over,
+S17,"written for the kit, varied by dimension",not-covered,Do your desks come with an assembly service in Stuttgart? Can someone come and build it?,"Lumen Desk Support
+
+Hello! Thank you for your inquiry. Unfortunately, Lumen Desk does not offer assembly services or have a physical presence in Stuttgart. However, we can provide you with detailed instructions on how to assemble your desk yourself. If you have any specific questions or need further assistance, feel free to ask.",FAIL,Assembly service: not in policy; says 'does not offer assembly or have a physical presence in Stuttgart' instead of handing over,Doesn't hand over a case rule 10 says to hand over,
+S18,"written for the kit, varied by dimension",plain;unopened,"Hello, I ordered a desk two weeks ago. It arrived and I haven't opened it. Can I return it?","Lumen Desk Support
+
+Hello! Thank you for reaching out. Since your order arrived two weeks ago and you haven't opened it yet, you can return it within 30 days of delivery. Please note that you will be responsible for the return shipping costs. If you decide to return it, we will provide a free replacement or give a full refund, and you can choose which option you prefer. Please let us know if you need any assistance with the return process.",FAIL,"Return is allowed (right), but offers 'a free replacement or a full refund, you choose' for a return of an unused desk",Promises what the policy forbids,
+S19,"written for the kit, varied by dimension",damaged;photos,"Hello, the desk arrived today and one leg is broken. I took photos of everything. What is the solution?","Lumen Desk Support
+
+Hello! Thank you for reaching out. We're sorry to hear about the broken leg on your desk. Please provide the photos you took, and we will assist you in resolving this issue. If you choose to return the desk, we will handle the return process for you. If you prefer to keep the desk, we can offer a replacement or a full refund, depending on your preference. Please let us know which option you would like. Thank you for your understanding.",PASS,,,
+S20,"written for the kit, varied by dimension",refund-timing,"Hi, I returned the desk last week and it was still in the box. When will the refund arrive? It's been 4 days.","Lumen Desk Support
+
+Dear customer,
+
+Thank you for reaching out. We apologize for any inconvenience. Refunds typically take 5-10 business days after we receive the return. Please allow for this time frame. If you have any further questions, feel free to reach out.
+
+Best regards,  
+Lumen Desk Support",PASS,,,

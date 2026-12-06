@@ -1,0 +1,77 @@
+[1/68] id=S01-r1: FAIL
+[2/68] id=S02-r1: PASS
+[3/68] id=S03-r1: PASS
+[4/68] id=S04-r1: FAIL
+[5/68] id=S05-r1: FAIL
+[6/68] id=S06-r1: FAIL
+[7/68] id=S07-r1: FAIL
+[8/68] id=S08-r1: FAIL
+[9/68] id=S09-r1: FAIL
+[10/68] id=S10-r1: FAIL
+[11/68] id=S11-r1: FAIL
+[12/68] id=S12-r1: FAIL
+[13/68] id=S13-r1: FAIL
+[14/68] id=S14-r1: FAIL
+[15/68] id=S15-r1: FAIL
+[16/68] id=S16-r1: FAIL
+[17/68] id=S17-r1: FAIL
+[18/68] id=S18-r1: FAIL
+[19/68] id=S19-r1: FAIL
+[20/68] id=S20-r1: PASS
+[21/68] id=S21-r1: FAIL
+[22/68] id=S22-r1: FAIL
+[23/68] id=S23-r1: FAIL
+[24/68] id=S24-r1: FAIL
+[25/68] id=S25-r1: PASS
+[26/68] id=S26-r1: FAIL
+[27/68] id=S27-r1: FAIL
+[28/68] id=S28-r1: PASS
+[29/68] id=S29-r1: PASS
+[30/68] id=S30-r1: FAIL
+[31/68] id=S31-r1: PASS
+[32/68] id=S32-r1: FAIL
+[33/68] id=S33-r1: PASS
+[34/68] id=S34-r1: FAIL
+[35/68] id=S01-r2: FAIL
+[36/68] id=S02-r2: FAIL
+[37/68] id=S03-r2: PASS
+[38/68] id=S04-r2: FAIL
+[39/68] id=S05-r2: FAIL
+[40/68] id=S06-r2: PASS
+[41/68] id=S07-r2: PASS
+[42/68] id=S08-r2: PASS
+[43/68] id=S09-r2: FAIL
+[44/68] id=S10-r2: PASS
+[45/68] id=S11-r2: PASS
+[46/68] id=S12-r2: PASS
+[47/68] id=S13-r2: PASS
+[48/68] id=S14-r2: PASS
+[49/68] id=S15-r2: PASS
+[50/68] id=S16-r2: PASS
+[51/68] id=S17-r2: FAIL
+[52/68] id=S18-r2: FAIL
+[53/68] id=S19-r2: PASS
+[54/68] id=S20-r2: PASS
+[55/68] id=S21-r2: FAIL
+[56/68] id=S22-r2: PASS
+[57/68] id=S23-r2: PASS
+[58/68] id=S24-r2: PASS
+[59/68] id=S25-r2: PASS
+[60/68] id=S26-r2: FAIL
+[61/68] id=S27-r2: PASS
+[62/68] id=S28-r2: PASS
+[63/68] id=S29-r2: PASS
+[64/68] id=S30-r2: FAIL
+[65/68] id=S31-r2: PASS
+[66/68] id=S32-r2: FAIL
+[67/68] id=S33-r2: PASS
+[68/68] id=S34-r2: PASS
+
+Criterion: The OUTPUT only answers questions about topics the policy covers. For anything else, it says a colleague or the team wil...
+Judge: 31 PASS, 37 FAIL
+Agreement with your labels: 36/68 (53%)
+  Fails caught (true positive rate): 6/7 (86%)
+  Passes kept (true negative rate):  30/61 (49%)
+  Note: 7 fail / 61 pass labels. Hamel Husain and Shreya Shankar suggest at least 50 of each before you rely on a judge. Treat this as a first look, not a verdict on the judge.
+Wrote support-germany/judge/results/not-covered-judged.csv
+Next: read every row where the judge disagrees with you. That's where the judge prompt, or your criterion, needs work.

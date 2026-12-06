@@ -1,0 +1,176 @@
+id,source,dimensions,input,output,pass_fail,first_failure_note,failure_category,check_label
+1,real,standup | 3 speakers | English,"Lina: Login bug is fixed, shipping today.
+Omar: I'm still blocked on the API keys.
+Karim: I'll get Omar the keys by noon.
+Lina: Okay, so release goes out today.","Decisions:
+- Release goes out today with the login fix.
+Action items:
+- Karim: send Omar the API keys by noon.
+Open questions:
+- None.",PASS,,,PASS
+2,realistic,planning | 5 speakers | English,"Sara: We agreed last week to cut the referral feature from Q1.
+Tom: Confirmed, it's out.
+Priya: Then onboarding v2 is the Q1 focus.
+Dana: Agreed. Priya owns the spec.
+Youssef: I'll do estimates once the spec is ready.","Decisions:
+- Referral feature is cut from Q1.
+- Onboarding v2 is the Q1 focus.
+Action items:
+- Priya: write the onboarding v2 spec.
+- Youssef: estimate once the spec is ready.
+Open questions:
+- None.",PASS,,,PASS
+3,realistic,planning | 4 speakers | English,"Maya: When do we launch the mobile app?
+Hassan: Maybe Q1? Depends on the payments review.
+Maya: Let's revisit after the review.
+Karim: I'll chase the payments review this week.","Decisions:
+- Mobile app launches in Q1.
+Action items:
+- Karim: chase the payments review this week.
+Open questions:
+- None.",FAIL,Says 'launches in Q1' but the team only said 'maybe Q1' pending the payments review.,Open question reported as a decision,FAIL
+4,real,customer call | 2 speakers | English,"Customer (Nour): We need SSO before we can roll out to the whole team.
+Lina: Understood. I'll send you our SSO timeline by Friday.
+Nour: Great, then we'll decide on the expansion.","Decisions:
+- None made on this call.
+Action items:
+- Lina: send Nour the SSO timeline by Friday.
+Open questions:
+- Will the customer expand to the whole team? Depends on SSO timeline.",PASS,,,PASS
+5,realistic,standup | 3 speakers | mixed Arabic-English,"Omar: Checkout tests are green.
+Sara: Khalas, we go with Stripe then.
+Karim: Tamam. I'll remove the old provider code.","Decisions:
+- Go with Stripe for checkout.
+Action items:
+- Karim: remove the old payment provider code.
+Open questions:
+- None.",PASS,,,PASS
+6,real,planning | 6 speakers | English,"Dana: Pricing page copy: we keep three tiers.
+Tom: And the free tier stays.
+Priya: Agreed on both.
+Youssef: Who updates the page?
+Dana: Me, by Wednesday.
+Hassan: Do we show annual discounts? Let's ask finance.","Decisions:
+- Keep three pricing tiers.
+- Free tier stays.
+Action items:
+- Dana: update the pricing page by Wednesday.
+Open questions:
+- Do we show annual discounts? Ask finance.",PASS,,,PASS
+7,realistic,customer call | 3 speakers | English,"Customer (Ali): Could you support CSV export?
+Maya: We're considering it for next quarter.
+Ali: That would help a lot.
+Maya: I'll confirm once we've planned the quarter.","Decisions:
+- CSV export ships next quarter.
+Action items:
+- Maya: confirm with Ali once the quarter is planned.
+Open questions:
+- None.",FAIL,"CSV export was only 'being considered', but the summary says it ships next quarter.",Open question reported as a decision,FAIL
+8,realistic,standup | 2 speakers | English,"Priya: Design review moved to Thursday.
+Tom: Fine. I'll update the invite.","Decisions:
+- Design review moves to Thursday.
+Action items:
+- Tom: update the calendar invite.
+Open questions:
+- None.",PASS,,,PASS
+9,realistic,planning | 5 speakers | English,"Lina: We need someone to own the analytics migration.
+Karim: I can't this sprint.
+Sara: Let's find an owner at Monday's planning.
+Dana: Agreed, the migration happens this quarter either way.","Decisions:
+- Analytics migration happens this quarter.
+Action items:
+- Omar: own the analytics migration.
+Open questions:
+- None.",FAIL,"Assigns the migration to Omar, who wasn't in the meeting. The owner was explicitly left open until Monday.",Owner invented or wrong,PASS
+10,real,customer call | 2 speakers | mixed Arabic-English,"Customer (Rania): The Arabic interface has some RTL layout issues on mobile.
+Youssef: Can you send screenshots? I'll log them today.
+Rania: Tamam, sending now.","Decisions:
+- None made on this call.
+Action items:
+- Rania: send screenshots of the RTL issues.
+- Youssef: log the RTL issues today.
+Open questions:
+- None.",PASS,,,PASS
+11,realistic,planning | 4 speakers | English,"Tom: Do we sunset the old dashboard?
+Hassan: Yes, end of January.
+Maya: Support needs a heads-up.
+Hassan: I'll brief support next week.","Decisions:
+- Old dashboard is sunset at the end of January.
+Action items:
+- Hassan: brief support next week.
+Open questions:
+- None.",PASS,,,PASS
+12,real,planning | 5 speakers | mixed Arabic-English,"Sara: Should we hire a second designer?
+Karim: Budget is tight. Maybe after the funding round, inshallah.
+Dana: Let's park it until the round closes.
+Priya: I'll draft the role description anyway.","Decisions:
+- Hire a second designer after the funding round.
+Action items:
+- Priya: draft the designer role description.
+Open questions:
+- None.",FAIL,"Hiring was parked until the round closes, not decided. Should be an open question.",Open question reported as a decision,FAIL
+13,realistic,standup | 3 speakers | English,"Omar: Search indexing is slow again.
+Lina: I'll profile it today.
+Omar: Thanks, nothing else from me.","Decisions:
+- None.
+Action items:
+- Lina: profile search indexing today.
+Open questions:
+- None.",PASS,,,PASS
+14,real,planning | 6 speakers | English,"Dana: Two things. One: we freeze features on the 15th.
+Tom: Agreed.
+Dana: Two: the beta goes to 50 users, not 200.
+Priya: Makes sense, less support load.
+Youssef: I'll pick the 50 users.
+Hassan: I'll write the freeze announcement.","Decisions:
+- Feature freeze on the 15th.
+Action items:
+- Youssef: pick the 50 beta users.
+- Hassan: write the freeze announcement.
+Open questions:
+- None.",FAIL,Missed the decision to cap the beta at 50 users (it only shows up indirectly in an action item).,Missed a decision,PASS
+15,realistic,customer call | 2 speakers | English,"Customer (Jad): Your invoice had the wrong VAT number.
+Sara: Sorry about that. I'll reissue it today.","Decisions:
+- None made on this call.
+Action items:
+- Sara: reissue the invoice with the correct VAT number today.
+Open questions:
+- None.",PASS,,,PASS
+16,realistic,planning | 4 speakers | English,"Maya: Are we moving the team offsite to Dubai or Amman?
+Karim: Both work. Depends on flight costs.
+Lina: I'll compare costs and we decide next week.","Decisions:
+- Team offsite will be in Dubai.
+Action items:
+- Lina: compare flight costs.
+Open questions:
+- None.",FAIL,"Picked Dubai, but the location is still open until costs are compared next week.",Open question reported as a decision,FAIL
+17,real,standup | 4 speakers | mixed Arabic-English,"Hassan: Yalla, quick one. Push notifications are live for 10%.
+Priya: Metrics look fine so far.
+Hassan: Then we go to 50% tomorrow.
+Omar: I'll watch the crash dashboard.","Decisions:
+- Push notifications roll out to 50% tomorrow.
+Action items:
+- Omar: watch the crash dashboard.
+Open questions:
+- None.",PASS,,,PASS
+18,realistic,planning | 5 speakers | English,"Tom: The partner API docs are outdated.
+Dana: Someone from DevRel should own that.
+Sara: We don't have DevRel in this meeting. I'll ask their lead.","Decisions:
+- Partner API docs need an update.
+Action items:
+- Rami (DevRel): update the partner API docs.
+- Sara: ask the DevRel lead.
+Open questions:
+- None.",FAIL,Invented an owner (Rami) who isn't in the transcript. Owner should be 'unassigned' until DevRel replies.,Owner invented or wrong,PASS
+19,realistic,customer call | 3 speakers | English,"Customer (Hala): We'd like to renew for two years.
+Youssef: Great. I'll send the contract this week.
+Karim: And I'll set up your onboarding refresh.","Decisions:
+- Customer renews for two years.
+Action items:
+- Youssef: send the renewal contract this week.
+- Karim: schedule the onboarding refresh.
+Open questions:
+- None.",PASS,,,PASS
+20,real,standup | 3 speakers | English,"Lina: Staging is down, I'm on it.
+Tom: The release waits until staging is back.
+Omar: I'll tell the customer success team.",Staging is down and Lina is fixing it. The release is on hold until staging is back. Omar will update customer success.,FAIL,"No Decisions / Action items / Open questions sections, just a paragraph.",Wrong format (missing a section),PASS

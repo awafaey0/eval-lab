@@ -1,0 +1,6 @@
+failure_category,count,example_ids,what_it_looks_like,check_type,next_action
+Open question reported as a decision,4,3; 7; 12; 16,'maybe Q1?' becomes 'Launch in Q1',LLM judge,Narrow judge (judge-criterion.md); label to 50 fails + 50 passes before trusting it
+Owner invented or wrong,2,9; 18,Task given to someone not in the meeting,Code check,"Every owner must appear in the speaker list, else 'owner: unassigned'"
+Missed a decision,1,14,Beta cap of 50 users not listed,Watch,Note it; check again next round before building anything
+Wrong format (missing a section),1,20,A paragraph instead of three sections,Code check,Assert the three headings exist
+TOTAL FAILS,8,,8 of 20 outputs failed (12 passed),,

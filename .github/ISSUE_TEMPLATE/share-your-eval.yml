@@ -1,0 +1,40 @@
+name: Share your eval
+description: Ran the 30 minutes on your own AI idea? Tell us what you found.
+title: "[Share] "
+labels: ["share-your-eval"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing. Please don't paste private, customer or personal data. A short description is plenty.
+  - type: input
+    id: job
+    attributes:
+      label: The one job you evaluated
+      placeholder: "When a PM pastes a transcript, it must produce decisions and action items..."
+    validations:
+      required: true
+  - type: input
+    id: result
+    attributes:
+      label: Pass count
+      placeholder: "e.g. 13 of 20 passed"
+  - type: textarea
+    id: top-failure
+    attributes:
+      label: Your top failure, and was it on your original list?
+    validations:
+      required: true
+  - type: dropdown
+    id: check
+    attributes:
+      label: What check did you turn it into?
+      options:
+        - Fixed the prompt
+        - Code check
+        - Narrow LLM judge
+        - Not yet
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What was confusing or missing in the kit?

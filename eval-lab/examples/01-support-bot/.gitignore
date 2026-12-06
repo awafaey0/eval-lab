@@ -1,0 +1,5 @@
+my-work/
+outputs-new/
+judge/results/*-rehearsal*.csv
+judge/results/*-my-run*.csv
+__pycache__/

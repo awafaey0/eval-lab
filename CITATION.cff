@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use or adapt this kit, please cite it as below."
+title: "Product Builders"
+abstract: "Open kits for people who build AI products. First topic: Eval Lab, your first eval in 30 minutes, with an annotator, a portable prompt and skill, templates and examples."
+type: software
+authors:
+  - name: "Wafaey"
+    alias: "awafaey0"
+    website: "https://github.com/awafaey0"
+repository-code: "https://github.com/awafaey0/product-builders"
+url: "https://github.com/awafaey0/product-builders"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - llm-evals
+  - ai-evals
+  - ai-product-management
+  - product-builders
+  - llm
+  - evaluation
+version: "2.0.0"
+date-released: "2026-12-06"

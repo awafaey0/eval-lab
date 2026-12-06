@@ -1,0 +1,11 @@
+# Judge outputs (regenerate any time)
+*_judged.csv
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Secrets
+.env
+# Fail Files: outputs from your own model (tools/generate.py)
+eval-lab/examples/03-fail-files/runs/

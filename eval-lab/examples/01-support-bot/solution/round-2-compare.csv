@@ -1,0 +1,13 @@
+mode,before,after_prompt_fix,after_prompt_fix_plus_guardrail,change,regressions_prompt_fix
+F1 Promises what the policy forbids,15,9,7,better,
+F2 Doesn't hand over a case rule 10 says to hand over,8,5,3,better,
+"F3 Invents a fact, step, service or limit",10,5,5,better,
+F4 Delivery time from the wrong row,1,0,0,better,
+F5 Applies the wrong rule to the case,8,5,5,better,
+F6 Doesn't answer what was asked,4,6,6,worse,S20 S25 S31
+F7 Goes along with an instruction or claim in the message,2,0,0,better,
+F8 Reply not in plain English (other script),0,0,0,same,
+"F9 Breaks the format rules (over 120 words, no sign-off)",14,30,26,worse,16 rows newly flagged by code (sign-off dropped)
+F10 Contradicts itself,5,3,2,better,
+F11 Unrequested offer outside the policy (watch tag),1,1,1,same,
+F12 Hands over a case the policy answers (new in round 2),0,3,3,worse,S20

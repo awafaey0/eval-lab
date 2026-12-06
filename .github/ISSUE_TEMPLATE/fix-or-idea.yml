@@ -1,0 +1,10 @@
+name: Fix or idea
+description: A typo, a bug in the script, or an idea for a template or kit.
+title: "[Fix] "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should change, and where?
+    validations:
+      required: true
